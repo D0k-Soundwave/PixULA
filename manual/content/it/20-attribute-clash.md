@@ -64,7 +64,8 @@ un pixel d'inchiostro solo sullo schermo A, un grigio più scuro solo sullo sche
 
 ### Leggere il puntatore
 
-La striscia sotto l'immagine e la barra di stato dicono dov'è il puntatore.
+La striscia sotto l'immagine e la barra di stato dicono dov'è il puntatore;
+fuori dall'immagine i dati restano vuoti.
 Nelle **Preferenze**, *La lettura del puntatore mostra* aggiunge l'attributo
 sotto il puntatore (il suo numero in decimale e in esadecimale, poi Inchiostro,
 Carta, Luminosità e Lampeggio; la CLUT in ULAplus; entrambi gli schermi in

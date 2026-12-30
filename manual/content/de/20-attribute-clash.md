@@ -63,8 +63,8 @@ Bildschirm B und schwarz bei beiden.
 
 ### Die Zeigeranzeige lesen
 
-Der Streifen unter dem Bild und die Statusleiste sagen, wo der Zeiger ist. In
-den **Einstellungen** ergänzt *Die Zeigeranzeige zeigt* das Attribut unter dem
+Der Streifen unter dem Bild und die Statusleiste sagen, wo der Zeiger ist;
+außerhalb des Bildes bleiben die Angaben leer. In den **Einstellungen** ergänzt *Die Zeigeranzeige zeigt* das Attribut unter dem
 Zeiger (seine Zahl dezimal und hexadezimal, dann Tinte, Papier, Hell und
 Blinken; in ULAplus die CLUT; in GigaScreen beide Bildschirme) und die
 Speicheradresse des Pixel-Bytes und seines Attribut-Bytes. Adressen gibt es

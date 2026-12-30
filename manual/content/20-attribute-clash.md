@@ -59,8 +59,8 @@ on screen A only, a darker grey for screen B only, and black for both.
 
 ### Reading the pointer
 
-The strip under the picture and the status bar say where the pointer is. In
-**Preferences**, *Pointer readout shows* adds the attribute under the pointer
+The strip under the picture and the status bar say where the pointer is, and
+stay empty while it is off the picture. In **Preferences**, *Pointer readout shows* adds the attribute under the pointer
 (its number in decimal and in hex, then Ink, Paper, Bright and Flash; the CLUT
 in ULAplus; both screens in GigaScreen) and the Spectrum memory address of the
 pixel's byte and of its attribute byte. Addresses exist where the real machine

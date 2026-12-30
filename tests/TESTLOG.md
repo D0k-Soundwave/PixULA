@@ -1103,3 +1103,8 @@ Automated:
 Automated:
 - [x] The three pictures in docs/artwork open and save back as the same bytes - AUTO (browser: artwork.spec)
 - [x] From picture... in the Pattern Library looks like the button above it - AUTO (browser: pattern-from-picture.spec)
+
+## The pointer readout is blank off the paper (2026-12-30)
+
+Automated:
+- [x] X, Y, Cell, attribute and address are blank off each side of the paper, and off the canvas area, and come back on it; the last move of a quick burst is always shown - AUTO (browser: pointer-readout.spec)

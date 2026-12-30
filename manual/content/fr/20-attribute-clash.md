@@ -68,8 +68,8 @@ plus foncé sur l'écran B seul, et noir pour les deux.
 
 ### Lire le pointeur
 
-La bande sous l'image et la barre d'état disent où se trouve le pointeur. Dans
-les **Préférences**, *La lecture du pointeur affiche* ajoute l'attribut sous le
+La bande sous l'image et la barre d'état disent où se trouve le pointeur ;
+hors de l'image, ces indications restent vides. Dans les **Préférences**, *La lecture du pointeur affiche* ajoute l'attribut sous le
 pointeur (son numéro en décimal et en hexadécimal, puis Encre, Papier, Brillance
 et Clignotement ; la CLUT en ULAplus ; les deux écrans en GigaScreen) et l'adresse
 mémoire de l'octet du pixel et de son octet d'attribut. Il y a des adresses là

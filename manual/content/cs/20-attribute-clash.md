@@ -58,7 +58,8 @@ pro pixel inkoustu jen na obrazovce A, tmavší šedou jen pro obrazovku B a če
 
 ### Údaje u ukazatele
 
-Pás pod obrázkem a stavový řádek říkají, kde je ukazatel. V **Předvolbách**
+Pás pod obrázkem a stavový řádek říkají, kde je ukazatel;
+mimo obrázek zůstávají údaje prázdné. V **Předvolbách**
 volba *Údaje u ukazatele ukazují* přidá atribut pod ukazatelem (jeho číslo
 desítkově i šestnáctkově, pak Inkoust, Papír, Jas a Blikání; v ULAplus CLUT; v
 GigaScreen obě obrazovky) a paměťovou adresu bajtu pixelu a jeho atributového

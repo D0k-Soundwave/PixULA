@@ -57,7 +57,8 @@ pre pixel atramentu len na obrazovke A, tmavšiu sivú len pre obrazovku B a či
 
 ### Údaje o ukazovateli
 
-Pás pod obrázkom a stavový riadok hovoria, kde je ukazovateľ. V **Nastaveniach**
+Pás pod obrázkom a stavový riadok hovoria, kde je ukazovateľ;
+mimo obrázka zostávajú údaje prázdne. V **Nastaveniach**
 voľba *Údaje o ukazovateli zobrazujú* pridá atribút pod ukazovateľom (jeho číslo
 desiatkovo aj šestnástkovo, potom Atrament, Papier, Jas a Blikanie; v ULAplus
 CLUT; v GigaScreen obe obrazovky) a pamäťovú adresu bajtu pixelu a jeho

@@ -60,8 +60,8 @@ képernyőn, és fekete, ha mindkettőn.
 
 ### A mutató olvasása
 
-A kép alatti sáv és az állapotsor megmondja, hol van a mutató. A
-**Beállításokban** a *A mutatókijelzés mutatja* a mutató alatti attribútumot
+A kép alatti sáv és az állapotsor megmondja, hol van a mutató;
+a képen kívül az adatok üresek maradnak. A **Beállításokban** a *A mutatókijelzés mutatja* a mutató alatti attribútumot
 egészíti ki (a számát tízes és tizenhatos számrendszerben, majd Tinta, Papír,
 Fényesség és Villogás; ULAplusban a CLUT; GigaScreenben mindkét képernyő), valamint
 a képpont bájtjának és attribútumbájtjának memóriacímét. Cím ott van, ahol a

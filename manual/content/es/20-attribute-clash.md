@@ -63,8 +63,8 @@ más oscuro solo en la pantalla B y negro en ambas.
 
 ### Leer el puntero
 
-La franja bajo la imagen y la barra de estado dicen dónde está el puntero. En
-**Preferencias**, *La lectura del puntero muestra* añade el atributo bajo el
+La franja bajo la imagen y la barra de estado dicen dónde está el puntero;
+fuera de la imagen, los datos quedan en blanco. En **Preferencias**, *La lectura del puntero muestra* añade el atributo bajo el
 puntero (su número en decimal y en hexadecimal, luego Tinta, Papel, Brillo y
 Parpadeo; la CLUT en ULAplus; ambas pantallas en GigaScreen) y la dirección de
 memoria del byte del píxel y de su byte de atributo. Hay direcciones donde la

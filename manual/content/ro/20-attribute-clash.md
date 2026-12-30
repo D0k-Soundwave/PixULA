@@ -63,8 +63,8 @@ mai închis doar pe ecranul B și negru pentru ambele.
 
 ### Citirea cursorului
 
-Banda de sub imagine și bara de stare spun unde este cursorul. În
-**Preferințe**, *Citirea cursorului arată* adaugă atributul de sub cursor
+Banda de sub imagine și bara de stare spun unde este cursorul;
+în afara imaginii, datele rămân goale. În **Preferințe**, *Citirea cursorului arată* adaugă atributul de sub cursor
 (numărul lui în zecimal și în hexazecimal, apoi Cerneală, Hârtie, Luminos și
 Clipire; CLUT în ULAplus; ambele ecrane în GigaScreen) și adresa de memorie a
 octetului pixelului și a octetului lui de atribut. Adresele există acolo unde

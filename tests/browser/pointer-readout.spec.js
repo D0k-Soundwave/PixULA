@@ -139,6 +139,83 @@ test('the Preferences dialog sets the readout and the Y direction, and OK is wha
     expect(await page.evaluate(() => StateManager.getReadout())).toEqual({ detail: 'addresses', yDirection: 'plot' });
 });
 
+// -- off the paper -------------------------------------------------------------
+
+const READOUTS = ['#cursor-position', '#cell-position', '#attr-readout', '#addr-readout'];
+
+async function expectBlank(page) {
+    for (const id of READOUTS) await expect(page.locator(id), id).toHaveText('');
+}
+
+for (const yDirection of ['screen', 'plot']) {
+    test(`Y from ${yDirection}: every readout is blank off each side of the paper and comes back on it`, async ({ page }) => {
+        await boot(page);
+        await page.evaluate(() => CanvasSystem.setZoom(200));
+        await setReadout(page, 'addresses', yDirection);
+        const onPaper = yDirection === 'plot' ? 'X: 10, PLOT Y: 155' : 'X: 10, Y: 20';
+        for (const [x, y] of [[-6, 20], [262, 20], [10, -6], [10, 198]]) {
+            await hover(page, 10, 20);
+            expect(await text(page, '#cursor-position')).toBe(onPaper);
+            expect(await text(page, '#cell-position')).toBe('Cell: 1, 2');
+            await hover(page, x, y);
+            await expectBlank(page);
+        }
+        await hover(page, 10, 20);
+        expect(await text(page, '#cursor-position')).toBe(onPaper);
+        expect(await text(page, '#cell-position')).toBe('Cell: 1, 2');
+    });
+}
+
+test('the first and last pixels are still on the paper', async ({ page }) => {
+    await boot(page);
+    await hover(page, 0, 0);
+    expect(await text(page, '#cursor-position')).toBe('X: 0, Y: 0');
+    await hover(page, 255, 191);
+    expect(await text(page, '#cursor-position')).toBe('X: 255, Y: 191');
+    expect(await text(page, '#cell-position')).toBe('Cell: 31, 23');
+});
+
+test('leaving the canvas area blanks the readout, and a changed preference does not bring it back', async ({ page }) => {
+    await boot(page);
+    await setReadout(page, 'addresses', 'screen');
+    await hover(page, 10, 20);
+    // Straight from the paper to the menu bar, with no move in between.
+    await page.mouse.move(400, 5);
+    await expectBlank(page);
+    await setReadout(page, 'addresses', 'plot');
+    await expectBlank(page);
+});
+
+test('a quick exit does not leave the last numbers showing', async ({ page }) => {
+    await boot(page);
+    await hover(page, 10, 20);
+    // Two moves closer together than the readout's own rate: the second must still be shown.
+    await page.evaluate(() => {
+        const at = (x, y) => EventBus.emit(EVENTS.INPUT_POINTER_MOVE, { x, y, pressure: 1, pointerType: 'mouse', buttons: 0 });
+        at(12, 20);
+        at(-40, 20);
+    });
+    await expectBlank(page);
+    await page.evaluate(() => {
+        const at = (x, y) => EventBus.emit(EVENTS.INPUT_POINTER_MOVE, { x, y, pressure: 1, pointerType: 'mouse', buttons: 0 });
+        at(-40, 20);
+        at(12, 20);
+    });
+    await expect(page.locator('#cursor-position')).toHaveText('X: 12, Y: 20');
+});
+
+test('lifting a finger keeps the place it touched on show', async ({ page }) => {
+    await boot(page);
+    await page.evaluate(() => {
+        const send = (type) => InputHandler.inputTarget.dispatchEvent(new PointerEvent(type, {
+            pointerId: 9, pointerType: 'touch', isPrimary: true, bubbles: true
+        }));
+        EventBus.emit(EVENTS.INPUT_POINTER_MOVE, { x: 10, y: 20, pressure: 1, pointerType: 'touch', buttons: 1 });
+        send('pointerleave');
+    });
+    await expect(page.locator('#cursor-position')).toHaveText('X: 10, Y: 20');
+});
+
 // -- the custom grid ----------------------------------------------------------
 
 const gridPixel = (page, px, py) => page.evaluate(([x, y]) => {

@@ -63,8 +63,8 @@ ambos.
 
 ### Ler o ponteiro
 
-A faixa sob a imagem e a barra de estado dizem onde está o ponteiro. Nas
-**Preferências**, *A leitura do ponteiro mostra* acrescenta o atributo sob o
+A faixa sob a imagem e a barra de estado dizem onde está o ponteiro;
+fora da imagem, os dados ficam em branco. Nas **Preferências**, *A leitura do ponteiro mostra* acrescenta o atributo sob o
 ponteiro (o seu número em decimal e em hexadecimal, depois Tinta, Papel, Brilho
 e Piscar; a CLUT em ULAplus; os dois ecrãs em GigaScreen) e o endereço de
 memória do byte do píxel e do seu byte de atributo. Há endereços onde a máquina

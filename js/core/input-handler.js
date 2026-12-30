@@ -449,6 +449,7 @@ class InputHandlerClass {
 
     target.addEventListener('pointerleave', (e) => {
       this._lastHoverPoint = null;
+      EventBus.emit(EVENTS.INPUT_POINTER_LEAVE, { pointerType: e.pointerType });
       if (this._patternCaptureSize > 0) {
         if (window.GridOverlay) GridOverlay.clearFunctionPreview();
         return;

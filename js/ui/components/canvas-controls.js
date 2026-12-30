@@ -327,7 +327,8 @@ class CanvasControlsClass {
     /**
      * Throttled pointer readout (~30fps): X/Y and the cell, and, as the
      * Preferences ask, the attribute under the pointer and the Spectrum memory
-     * addresses (PointerInfo has the arithmetic and the sources).
+     * addresses (PointerInfo has the arithmetic and the sources). All of it is
+     * blank while the pointer is off the paper.
      * @private
      */
     _setupCursorDisplay() {
@@ -341,7 +342,8 @@ class CanvasControlsClass {
         let lastAttrText = '';
         let lastAddrText = '';
         let lastUpdate = 0;
-        let lastPoint = null;
+        let lastPoint = null;   // null once the pointer has left the canvas area
+        let trailing = null;
         /*
          * Cursor-position readout rate.
          *
@@ -361,13 +363,19 @@ class CanvasControlsClass {
         };
 
         const render = (data) => {
+            if (!data || !Validators.isValidPixelCoord(data.x, data.y)) {
+                lastPosText = show(posEl, '', lastPosText);
+                lastCellText = show(cellEl, '', lastCellText);
+                lastAttrText = show(attrEl, '', lastAttrText);
+                lastAddrText = show(addrEl, '', lastAddrText);
+                return;
+            }
             const { detail, yDirection } = StateManager.getReadout();
             const mode = ACTIVE_SCREEN_MODE;
-            const inside = Validators.isValidPixelCoord(data.x, data.y);
 
             let posText;
             if (yDirection === 'plot') {
-                const plot = inside ? PointerInfo.plotY(mode, data.y) : null;
+                const plot = PointerInfo.plotY(mode, data.y);
                 posText = plot === null
                     ? msg('readout.plotNone', 'X: {x}, PLOT Y: -', { x: data.x })
                     : msg('readout.plot', 'X: {x}, PLOT Y: {y}', { x: data.x, y: plot });
@@ -380,9 +388,9 @@ class CanvasControlsClass {
             lastPosText = show(posEl, posText, lastPosText);
             lastCellText = show(cellEl, cellText, lastCellText);
 
-            lastAttrText = show(attrEl, detail !== 'position' && inside
+            lastAttrText = show(attrEl, detail !== 'position'
                 ? this._attributeText(mode, cell, msg) : '', lastAttrText);
-            lastAddrText = show(addrEl, detail === 'addresses' && inside
+            lastAddrText = show(addrEl, detail === 'addresses'
                 ? this._addressText(mode, data.x, data.y, msg) : '', lastAddrText);
         };
 
@@ -392,18 +400,28 @@ class CanvasControlsClass {
             if (addrEl) addrEl.hidden = detail !== 'addresses';
             // Redraw at once: the text must not wait for the next pointer move.
             lastPosText = lastCellText = lastAttrText = lastAddrText = '\u0000';
-            if (lastPoint) render(lastPoint);
+            render(lastPoint);
+        };
+
+        const draw = () => {
+            clearTimeout(trailing);
+            trailing = null;
+            lastUpdate = performance.now();
+            render(lastPoint);
         };
 
         EventBus.on(EVENTS.INPUT_POINTER_MOVE, (data) => {
-            const now = performance.now();
-            if (now - lastUpdate < THROTTLE_MS) {
-                lastPoint = { x: data.x, y: data.y };   // the trailing move is kept for a refresh
-                return;
-            }
-            lastUpdate = now;
             lastPoint = { x: data.x, y: data.y };
-            render(lastPoint);
+            const wait = THROTTLE_MS - (performance.now() - lastUpdate);
+            if (wait <= 0) draw();
+            // The last move of a burst is drawn too, or a quick exit would leave old numbers showing.
+            else if (trailing === null) trailing = setTimeout(draw, wait);
+        });
+        EventBus.on(EVENTS.INPUT_POINTER_LEAVE, ({ pointerType }) => {
+            // A lifted finger always "leaves"; the place it touched stays on show.
+            if (pointerType === 'touch') return;
+            lastPoint = null;
+            draw();
         });
         EventBus.on(EVENTS.READOUT_CHANGED, applyVisibility);
         EventBus.on(EVENTS.UI_LANGUAGE_CHANGE, applyVisibility);

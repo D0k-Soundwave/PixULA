@@ -62,7 +62,8 @@ ciemniejszy szary tylko na ekranie B i czerń dla obu.
 
 ### Odczyt wskaźnika
 
-Pasek pod obrazem i pasek stanu mówią, gdzie jest wskaźnik. W **Preferencjach**
+Pasek pod obrazem i pasek stanu mówią, gdzie jest wskaźnik;
+poza obrazem dane pozostają puste. W **Preferencjach**
 opcja *Odczyt wskaźnika pokazuje* dodaje atrybut pod wskaźnikiem (jego numer
 dziesiętnie i szesnastkowo, potem Tusz, Papier, Jasność i Miganie; CLUT w ULAplus;
 oba ekrany w GigaScreen) oraz adres pamięci bajtu piksela i jego bajtu atrybutu.

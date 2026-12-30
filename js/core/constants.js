@@ -1316,6 +1316,7 @@ const EVENTS = Object.freeze({
 
     // Input events
     INPUT_POINTER_MOVE: 'input:pointerMove',
+    INPUT_POINTER_LEAVE: 'input:pointerLeave',
     INPUT_KEY_DOWN: 'input:keyDown',
     INPUT_WHEEL_ZOOM: 'input:wheelZoom',
     INPUT_WHEEL_PAN: 'input:wheelPan',

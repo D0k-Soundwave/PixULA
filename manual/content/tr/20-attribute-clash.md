@@ -62,7 +62,8 @@ B ekranı için daha koyu gri ve ikisi için siyah.
 
 ### İşaretçiyi okumak
 
-Resmin altındaki şerit ve durum çubuğu işaretçinin nerede olduğunu söyler.
+Resmin altındaki şerit ve durum çubuğu işaretçinin nerede olduğunu söyler;
+resmin dışında bu bilgiler boş kalır.
 **Tercihler**'de *İşaretçi göstergesi şunu gösterir* seçeneği işaretçinin
 altındaki özniteliği ekler (onluk ve onaltılık sayısı, sonra Mürekkep, Kâğıt,
 Parlak ve Yanıp sönme; ULAplus'ta CLUT; GigaScreen'de iki ekran) ve pikselin
