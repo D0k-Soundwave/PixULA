@@ -1,0 +1,4302 @@
+@layer components {
+/**
+ * Components — one section per component, tokens only (css/variables.css).
+ * PixULA. No palette hex values here: document colours come from
+ * the --zx-N tokens ColorManager publishes; UI colours from theme tokens.
+ */
+
+/* ===== Menu bar ===== */
+
+#menu-bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+}
+
+.menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 var(--space-sm);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    user-select: none;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: var(--bg-hover);
+}
+
+.menu-label {
+    font-size: var(--font-size-md);
+    color: inherit;
+    white-space: nowrap;
+}
+
+.menu-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 220px;
+    display: none;
+    flex-direction: column;
+    padding: 6px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-shadow);
+    z-index: var(--z-dropdown);
+}
+
+.menu-dropdown.visible {
+    display: flex;
+}
+
+/* Taller than the window (MenuSystem._fitDropdown): the menu scrolls. The
+   shading at an end says there is more that way; it is painted behind the
+   rows, and the two plain strips that scroll with them hide it at the end. */
+.menu-dropdown.menu-dropdown--scrolls {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    background:
+        linear-gradient(var(--bg-primary) 40%, transparent) top / 100% 36px no-repeat local,
+        linear-gradient(transparent, var(--bg-primary) 60%) bottom / 100% 36px no-repeat local,
+        linear-gradient(var(--border-control), transparent) top / 100% 14px no-repeat scroll,
+        linear-gradient(transparent, var(--border-control)) bottom / 100% 14px no-repeat scroll,
+        var(--bg-primary);
+}
+
+.menu-dropdown--scrolls > * {
+    flex: none;
+}
+
+.menu-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-xs) 10px;
+    border-radius: var(--radius-xs);
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.menu-action:hover {
+    background: var(--bg-hover);
+}
+
+/* Keyboard focus in an open menu lights the row as hover does, plus the
+   ring, so a row reads the same however it was reached. */
+.menu-action:focus-visible {
+    background: var(--bg-hover);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+}
+
+.menu-action.disabled {
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+/* A greyed-out row that explains itself (its title) must still get the
+   pointer for the tooltip to show; the click handler ignores it. */
+.menu-action.disabled:is([title], .tooltip-open) {
+    pointer-events: auto;
+    cursor: not-allowed;
+}
+
+.menu-action.disabled:is([title], .tooltip-open):hover {
+    background: transparent;
+}
+
+/* A ticked row that the current screen mode greys out must not read as active:
+   the ticked style is more specific than the greyed one, so say it again. */
+.menu-action.menu-toggle.checked.disabled,
+.menu-action.menu-toggle.checked.disabled:hover {
+    color: var(--text-muted);
+    background: transparent;
+}
+
+/* The checked state highlights the whole row (same translucent-tint
+   convention as the current-layer row, .layer-item.current) rather than
+   drawing a glyph — a glyph needed its own gutter reserved on every toggle
+   row whether checked or not, and read as an arrow/chevron rather than a
+   clear "selected" mark at menu-item size. */
+.menu-action.menu-toggle.checked {
+    background: var(--accent-bg);
+    color: var(--accent-primary);
+}
+
+.menu-action.menu-toggle.checked:hover {
+    background: var(--accent-bg);
+}
+
+.menu-shortcut {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.menu-separator {
+    height: 1px;
+    margin: 5px var(--space-xs);
+    background: var(--border-color);
+}
+
+/* A submenu parent is a plain .menu-action that owns a nested .menu-dropdown
+   instead of an action — position:relative anchors the flyout to it. */
+.menu-action--parent {
+    position: relative;
+}
+
+.menu-submenu-arrow {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    border-top: 1.6px solid currentColor;
+    border-right: 1.6px solid currentColor;
+    transform: rotate(45deg);
+    color: var(--text-muted);
+}
+
+/* Fixed, so a menu that scrolls does not cut its flyout off. Where it goes is
+   worked out when it opens (MenuSystem._positionSubmenu). */
+.menu-submenu {
+    position: fixed;
+}
+
+/* ===== Header controls ===== */
+
+#header-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+#header-controls select {
+    padding: 2px var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+/* ===== Left-rail Ink / Paper preview =====
+   The live selection wells sit at the very top of the tool rail, each under
+   its localised label, and are separated from the tool buttons by a rule.
+   Built once by ClutBar (#color-preview) — mode-independent. */
+#color-preview {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-xs);
+    width: 100%;
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--border-color);
+}
+
+#color-preview .color-cell {
+    gap: 3px;
+}
+
+#color-preview .color-cell span {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+#color-preview .clut-preview {
+    width: 100%;
+    min-height: 0;
+}
+
+/* ===== Tool rail ===== */
+
+#tool-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    width: 100%;
+    align-items: center;
+}
+
+.tool-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    /* Even both ways: the buttons are a plain grid of icons, and an uneven gap
+       would imply a grouping the rows do not have. What separates one family
+       from the next is its printed heading, not a rule. */
+    gap: var(--space-xs);
+    width: 100%;
+}
+
+/* The group's name, spanning both columns above its buttons. Small, spaced and
+   in the secondary colour: it has to be readable at a glance while scanning the
+   rail, but it must never compete with the icons it labels — the artist is
+   looking for a tool, and reads the heading only when the icon is not obvious.
+   `h2` because the rail is a labelled region of the page, not a paragraph. */
+.tool-group-label {
+    grid-column: 1 / -1;
+    /* No top margin: the rail's own gap already puts space ABOVE the heading,
+       and 1px below binds it to the buttons it names. Every pixel here is paid
+       for eight times over, and the rail only just fits a 1080p window. */
+    margin: 0 0 1px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+
+/* A grid item stretches to its column, so a bare button fills its cell and
+   aspect-ratio squares it off that width. The captioned wrapper (still used by
+   the editor dialogs, which do print captions) is the item in that case, so it
+   has to hand the whole cell down to the button inside it — without this the
+   button falls back to its content width, a 20px glyph plus padding. */
+.tool-group > .btn-captioned {
+    width: 100%;
+}
+
+.tool-group > .btn-captioned > .tool-btn {
+    width: 100%;
+}
+
+.tool-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    min-height: 34px;
+    /* Press-and-hold raises our tooltip (js/ui/tooltip-manager.js); without
+       these the same gesture also starts a text selection and the platform's
+       own callout menu on top of it. */
+    user-select: none;
+    -webkit-touch-callout: none;
+    background: var(--btn-bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.tool-btn:hover {
+    background: var(--bg-hover);
+}
+
+.tool-btn.active {
+    background: var(--select-bg);
+    border-color: var(--accent-primary);
+    color: var(--select-text);
+}
+
+.tool-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.tool-btn:disabled:hover {
+    background: var(--btn-bg);
+}
+
+.tool-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    pointer-events: none;
+}
+
+/* Tool-rail glyphs are drawn a little larger than the shared 20px, because the
+   rail's buttons are the biggest icon controls in the app (54.5px at ui-scale 1,
+   measured 2026-08-04) and a 20px glyph reads as lost inside one. 28px is just
+   over half the button — the ratio a normal icon button uses — and, since the
+   symbols are authored on a 24-unit viewBox, it draws their strokes at 1.17x
+   their design weight. Filling the button edge-to-edge instead (the earlier
+   40px) scaled every stroke by 1.67x, which is what made the rail look bold
+   against the same icons elsewhere. It still fits the button's content box, so
+   no positioning trick is needed — the button's flex centring places it. */
+#tool-rail .tool-icon {
+    width: 28px;
+    height: 28px;
+}
+
+/* ===== Tool icon identity colours =====
+   Every real tool gets its own hue (--tool-color-* in variables.css /
+   themes.css, one set per theme) so the rail reads as more than a stack of
+   grey glyphs. It is applied as `color` on the BUTTON, not the icon, so it
+   works for both the SVG rail glyphs (fill: currentColor above) and the
+   plain-text letter icons the pattern-creator/font/map/sprite dialogs' mini
+   toolbars use (Helpers.miniToolButton) — both are the same tool identity in
+   miniature and share this rule via data-tool. `:not(.active)` is what keeps
+   the active-tool accent override (below) in sole control of that state —
+   tool colour is a rest/hover cue only, never competing with "which tool is
+   selected". Option-grids stay neutral — they render as .tool-btn but carry
+   no data-tool matching a real tool id, and an option value (brush shape,
+   dither pattern) has no fixed identity to colour consistently. The top
+   colour bar's draw-mode buttons and attribute ops get the same treatment
+   below, on their own token set, since they're the same kind of dull
+   monochrome row even though they aren't "tools" in the TOOLS-registry
+   sense. */
+.tool-btn[data-tool="brush"]:not(.active)           { color: var(--tool-color-brush); }
+.tool-btn[data-tool="spray"]:not(.active)           { color: var(--tool-color-spray); }
+.tool-btn[data-tool="fade"]:not(.active)            { color: var(--tool-color-fade); }
+.tool-btn[data-tool="pattern"]:not(.active)         { color: var(--tool-color-pattern); }
+.tool-btn[data-tool="hatch"]:not(.active)           { color: var(--tool-color-hatch); }
+.tool-btn[data-tool="eraser"]:not(.active)          { color: var(--tool-color-eraser); }
+.tool-btn[data-tool="fill"]:not(.active)            { color: var(--tool-color-fill); }
+.tool-btn[data-tool="gradient"]:not(.active)        { color: var(--tool-color-gradient); }
+.tool-btn[data-tool="shape"]:not(.active)           { color: var(--tool-color-shape); }
+.tool-btn[data-tool="eyedropper"]:not(.active)      { color: var(--tool-color-eyedropper); }
+.tool-btn[data-tool="selection"]:not(.active)       { color: var(--tool-color-selection); }
+.tool-btn[data-tool="select-ellipse"]:not(.active)  { color: var(--tool-color-select-ellipse); }
+.tool-btn[data-tool="select-lasso"]:not(.active)    { color: var(--tool-color-select-lasso); }
+.tool-btn[data-tool="select-wand"]:not(.active)     { color: var(--tool-color-select-wand); }
+.tool-btn[data-tool="select-cell"]:not(.active)     { color: var(--tool-color-select-cell); }
+.tool-btn[data-tool="text"]:not(.active)            { color: var(--tool-color-text); }
+.tool-btn[data-tool="pattern-creator"]:not(.active) { color: var(--tool-color-pattern-creator); }
+.tool-btn[data-tool="zoom"]:not(.active)            { color: var(--tool-color-zoom); }
+.tool-btn[data-tool="transform"]:not(.active)       { color: var(--tool-color-transform); }
+.tool-btn[data-tool="line"]:not(.active)            { color: var(--tool-color-line); }
+
+/* Top colour bar — draw modes (draw-mode-bar.js, data-draw-mode) and the
+   Swap/Recolour attribute ops (clut-bar.js, plain ids — they're a pair, not
+   a registry). Same :not(.active) rule: clut-bar's own .active handling
+   (the warning-colour outline for the two MODAL ops) is untouched. */
+.tool-btn[data-draw-mode="normal"]:not(.active)     { color: var(--tool-color-dm-normal); }
+.tool-btn[data-draw-mode="ink"]:not(.active)        { color: var(--tool-color-dm-ink); }
+.tool-btn[data-draw-mode="paper"]:not(.active)      { color: var(--tool-color-dm-paper); }
+.tool-btn[data-draw-mode="pixel_only"]:not(.active) { color: var(--tool-color-dm-pixel-only); }
+.tool-btn[data-draw-mode="xor"]:not(.active)        { color: var(--tool-color-dm-xor); }
+#attr-transpose:not(.active)                        { color: var(--tool-color-attr-swap); }
+#attr-apply:not(.active)                            { color: var(--tool-color-attr-recolour); }
+#attr-copy:not(.active)                             { color: var(--tool-color-attr-recolour); }
+#attr-invert-dots:not(.active),
+#attr-invert-both:not(.active)                      { color: var(--tool-color-attr-swap); }
+
+/* Bright/Flash toggles (clut-bar.js) are <label class="flash-btn"> wrapping
+   a checkbox, not .tool-btn, and already switch to accent bg + on-accent
+   icon when checked (.flash-btn:has(input:checked) above) — the identity
+   colour applies only outside that state, same rule as everywhere else. */
+.flash-btn:has(#bright-toggle):not(:has(input:checked)) { color: var(--tool-color-attr-bright); }
+.flash-btn:has(#flash-toggle):not(:has(input:checked))  { color: var(--tool-color-attr-flash); }
+
+/* ===== Icon captions =====
+   Every icon control names itself: a one-keyword caption sits ABOVE the
+   button, OUTSIDE it, so the icon control keeps exactly the size it has
+   everywhere else and the text never eats into the glyph. The full name and
+   what the control does live in the tooltip (Helpers.composeTitle). Colour
+   swatches are excluded by design — a colour names itself. */
+
+.btn-captioned {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+}
+
+.btn-label {
+    display: block;
+    /* Same treatment as the Ink/Paper preview captions (#color-preview
+       .color-cell span) — captions read as one system wherever they appear. */
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.1;
+    text-align: center;
+    max-width: 100%;
+    /* `anywhere` (not break-word) so a long word also shrinks the caption's
+       min-content size — otherwise it would widen the column it sits in.
+       hyphens keeps a forced break readable where the locale's dictionary
+       allows it (<html lang> is set by I18n). */
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    pointer-events: none;
+    color: var(--text-secondary);
+}
+
+/* The caption belongs to its button: it takes the accent when the control is
+   engaged, so the pair reads as one control rather than as text that happens
+   to sit above an icon.
+   `input:checked`, not a bare `:checked` - a <select>'s selected <option>
+   matches :checked too, so the bare form lit the Border caption permanently
+   as though the dropdown were an engaged toggle. */
+.btn-captioned:has(.active, input:checked) .btn-label {
+    color: var(--text-primary);
+}
+
+/* ===== CLUT bar (colour cluster + attribute ops) ===== */
+
+.toolbar-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.flash-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: 3px var(--space-xs);
+    background: var(--btn-bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.flash-btn:has(input:checked) {
+    background: var(--switch-on-bg);
+    border-color: var(--switch-on-line);
+    color: var(--switch-on-text);
+}
+
+.flash-btn input {
+    margin: 0;
+}
+
+.clut-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+}
+
+.color-swatch {
+    position: relative;
+    aspect-ratio: 1;
+    min-height: 20px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.color-swatch:hover {
+    border-color: var(--text-primary);
+}
+
+.color-swatch.active-ink {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+    z-index: 1;
+}
+
+.color-swatch.active-paper::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 2px solid var(--overlay-handle-bg);
+    box-shadow: 0 0 0 1px var(--overlay-handle-stroke);
+    border-radius: 2px;
+    pointer-events: none;
+}
+
+.color-swatch.transparent {
+    background-image:
+        linear-gradient(45deg, var(--checker-dark) 25%, transparent 25%, transparent 75%, var(--checker-dark) 75%),
+        linear-gradient(45deg, var(--checker-dark) 25%, var(--checker-light) 25%, var(--checker-light) 75%, var(--checker-dark) 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+}
+
+.clut-divider {
+    height: 1px;
+    background: var(--border-light);
+    margin: 2px 0;
+}
+
+.clut-current {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-xs);
+}
+
+.color-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.color-cell .color-swatch {
+    width: 100%;
+}
+
+.clut-attrs {
+    gap: var(--space-xs);
+}
+
+.clut-attr-cluster {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-xs);
+}
+
+.clut-attr-cluster.clut-attr-stack {
+    grid-template-columns: 1fr;
+}
+
+/* Swap / Recolour are MODAL: while one is engaged it intercepts every pointer
+   press on the canvas, so it is marked in the warning colour rather than the
+   ordinary selected accent. The mark is on the engaged BUTTON, not on the pair
+   — only one of the two is ever in force, and on the colour bar the pair has no
+   box of its own to outline (display: contents, so the icons can share the row
+   evenly with the draw modes). */
+.clut-attrs .tool-btn.active {
+    outline: 2px solid var(--accent-warning);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* ===== Drawing choices in the header =====
+   Three owners (DrawModeBar, ClutBar) fill three sections; `display: contents`
+   makes their buttons one row with a divider between each. */
+#marks-icons-row #attr-tools,
+#marks-icons-row #draw-modes,
+#marks-icons-row #mirror-modes {
+    display: contents;
+}
+
+/* One button per group (js/ui/components/strip-selector.js): icon, a short
+   word for the group, the choice in force, and a small corner marker saying
+   "opens a list". */
+.strip-selector,
+.header-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: var(--font-size-sm);
+}
+
+.strip-selector .tool-icon,
+.header-btn .tool-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.strip-selector::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-top: 4px solid currentColor;
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.strip-caption {
+    color: var(--text-secondary);
+}
+
+.strip-selector.active .strip-caption {
+    color: inherit;
+}
+
+/* A fixed width, so that picking another choice never moves the buttons
+   beside it. A longer name is cut short; the tooltip has all of it. */
+.strip-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+#draw-mode-select .strip-value { width: 88px; }
+#cell-tool-select .strip-value { width: 64px; }
+#mirror-select .strip-value { width: 40px; }
+#screen-mode-select .strip-value { max-width: 230px; }
+.header-measuring #screen-mode-select .strip-value { width: 230px; }
+
+.header-btn {
+    background: var(--btn-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+}
+
+.header-btn:hover,
+.header-btn[aria-expanded="true"] {
+    background: var(--bg-hover);
+}
+
+/* A sign, not a button. Its room is kept before there is anything to say. */
+#autosave-sign {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+#autosave-sign.is-waiting { visibility: hidden; }
+#autosave-sign.is-failed { color: var(--accent-warning); }
+
+/* The Find box */
+.find-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    width: 32rem;
+    max-width: 100%;
+}
+
+/* The magnifying glass of the Find button, inside the field (search-list.js) */
+.find-field { position: relative; }
+
+.find-field .find-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: var(--text-primary);
+    pointer-events: none;
+}
+
+.find-field .find-input {
+    width: 100%;
+    min-height: var(--hit-target);
+    padding-left: 36px;
+    font-size: var(--font-size-md);
+}
+
+.find-field .find-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+}
+
+.find-list {
+    height: 20rem;
+    overflow-y: auto;
+}
+
+.find-none {
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+.find-row {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.find-row:hover { background: var(--bg-hover); }
+
+.find-row.active {
+    background: var(--bg-active);
+    outline: 1px solid var(--border-light);
+    outline-offset: -1px;
+}
+
+.find-row.disabled {
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.find-path {
+    overflow: hidden;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#display-settings {
+    position: relative;
+}
+
+#display-settings-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: var(--z-dropdown);
+    display: grid;
+    grid-template-columns: auto minmax(150px, auto);
+    align-items: center;
+    gap: var(--space-sm) 12px;
+    padding: 12px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-shadow);
+    font-size: var(--font-size-sm);
+}
+
+#display-settings-panel[hidden] {
+    display: none;
+}
+
+#display-settings-panel select {
+    width: 100%;
+}
+
+/* The pop-up grid: floats over the page on <body>, two icons wide, so opening
+   it moves nothing. Below the shared tooltip (--z-tooltip) so the hover tag
+   can show over it. */
+.strip-popup {
+    position: fixed;
+    z-index: var(--z-dropdown);
+    zoom: var(--ui-scale);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, var(--rail-icon-size));
+    gap: 4px;
+    padding: 4px;
+    overflow-y: auto;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-shadow);
+}
+
+.strip-popup-item {
+    width: var(--rail-icon-size);
+    height: var(--rail-icon-size);
+    min-height: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* The same layer as a list of names under headings (the screen modes). */
+.strip-popup--list {
+    grid-template-columns: minmax(230px, auto);
+    gap: 1px;
+}
+
+.strip-popup--list .strip-popup-item {
+    width: 100%;
+    height: 26px;
+    aspect-ratio: auto;
+    justify-content: flex-start;
+    padding: 0 10px;
+    font-size: var(--font-size-sm);
+    background: transparent;
+    border-color: transparent;
+}
+
+.strip-popup--list .strip-popup-item:hover {
+    background: var(--bg-hover);
+}
+
+.strip-popup--list .strip-popup-item.active {
+    background: var(--select-bg);
+    border-color: var(--accent-primary);
+}
+
+.strip-popup-heading {
+    padding: 6px 10px 2px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-secondary);
+}
+
+@media (pointer: coarse) {
+    .strip-popup--list .strip-popup-item {
+        height: var(--hit-target);
+    }
+}
+
+.strip-popup-item .tool-icon {
+    width: 60%;
+    height: 60%;
+}
+
+@media (forced-colors: active) {
+    .strip-popup {
+        background: Canvas;
+        border-color: CanvasText;
+    }
+}
+
+.marks-divider {
+    align-self: stretch;
+    width: 1px;
+    margin: 4px 3px;
+    background: var(--border-color);
+}
+
+/* While Swap or Recolour is switched on, the draw mode is still the
+   artist's choice but is not what a stroke does: the chosen mode keeps its
+   outline and loses its fill, so the engaged operation is the one thing in
+   the strip that reads as in force. */
+#draw-modes.overridden .tool-btn.active {
+    background: var(--btn-bg);
+    color: var(--text-primary);
+}
+
+@media (forced-colors: active) {
+    #draw-modes.overridden .tool-btn.active {
+        background: Canvas;
+        border-color: Highlight;
+        color: CanvasText;
+    }
+}
+
+@media (pointer: coarse) {
+    /* The left-rail preview wells fill their grid column; nudge the whole
+       block wider so fingertips land, keeping the tool-rail width. */
+    #color-preview .clut-preview { min-height: 48px; }
+}
+
+/* ===== Colour rail collapse tab (2026-08-26; floating rail 2026-08-27) =====
+   ColorRailToggle's button (js/ui/components/colorrail-toggle.js), a child
+   of #color-rail (which is itself position: absolute — css/layout.css —
+   so it needs no extra positioned wrapper to anchor against). A "folder
+   tab": rounded on the outward-facing corners only. left: 100% of the
+   rail (NOT centred with a translateX overlap) so its own LEFT edge sits
+   exactly at the rail's right edge and it extends only rightward, into
+   the canvas underneath — it must never cover a real control, so it never
+   renders even one pixel back over the rail's own swatches. Collapsing
+   slides the whole rail (this tab included, since transform moves its
+   entire subtree) left by the rail's own width, so the tab lands back at
+   the toolbar/canvas boundary without any separate rule for that state —
+   see the layout.css collapse comment. Vertical centring is on the tab
+   itself (top: 50% + translateY), independent of the rail's own height.
+   The chevron uses the same rotated-corner technique .panel-collapse
+   (further down this file) uses for its own expand/collapse indicator, so
+   the two read as the same kind of control. */
+.rail-collapse-tab {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 96px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-left: none;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    color: var(--text-secondary);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.rail-collapse-tab:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+}
+
+.rail-collapse-tab::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 12px;
+    height: 12px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(135deg); /* left-pointing chevron: click collapses the rail leftward */
+}
+
+.rail-collapse-tab[aria-expanded="false"]::before {
+    transform: rotate(-45deg); /* right-pointing chevron: click expands the rail back out */
+}
+
+/* ===== Vertical colour rail — column layout (2026-08-25) =====
+   ClutBar builds the SAME DOM used in every mode; these rules lay it out as
+   a narrow column instead of #color-bar's horizontal row. Swatches keep a
+   FIXED pixel size (--clut-btn-size) rather than stretching to the rail's
+   width — the "fixed size, scales only with --ui-scale" requirement is a
+   sizing rule, not a "no reflow" rule: the ARRANGEMENT adapts (one column,
+   scrolling, instead of 8-across), the swatch size never does. */
+/* The generic .toolbar-section rule (line 389 above) draws a border-bottom +
+   padding-bottom meant for sections that sit beside others in a row. In the
+   rail the two sections (#toolbar-color, #colour-bits) stack vertically with
+   #color-rail's own `gap` (css/layout.css) already reading as the space
+   between them, so the inherited border would print as a stray line under
+   the palette group for no reason — cancelled here to match. */
+#color-rail .toolbar-section {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+#color-rail #clut-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+#color-rail #clut-cluster > * {
+    flex: 0 0 auto;
+}
+
+/* Two related swatch blocks side by side (Ink + Paper, the ULAplus ink/
+   paper halves, the ULANext normal/bright rows) - the rail is wide enough
+   for two icon columns (matches the CLUT/GigaScreen pickers), the same
+   reason Bright/Flash sit side by side rather than stacked. Centred as a
+   whole within #clut-cluster's own centring (below), which is what keeps
+   this correctly centred at every --ui-scale: the pair's own width scales
+   with --rail-icon-size, so the leftover space either side of it in the
+   rail scales right along with it, and align-items: center always splits
+   that leftover space evenly regardless of what either factor's absolute
+   value happens to be. */
+#color-rail .clut-pair {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+}
+
+/* One colour channel: colour swatches · transparent box, stacked, under its
+   caption (Ink/Paper). */
+#color-rail .clut-channel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Swatch rows (Ink/Paper, ULANext normal/bright, the Timex scheme row, the
+   16-or-fewer indexed palette): ONE column, stacked top to bottom, not the
+   horizontal row #color-bar uses — the rail is a scrolling list, not a
+   grid, so every colour is reached by scrolling rather than by spending
+   width on a second column. .clut-selector rows (ULAplus CLUT digits,
+   GigaScreen view) are excluded — see the "Vertical colour rail — selector
+   rows" section further down, added in Task 3. */
+#color-rail .clut-row:not(.clut-selector) {
+    display: grid;
+    grid-template-columns: var(--rail-icon-size);
+    gap: 3px;
+}
+
+/* Divider between ULAplus ink/paper halves or ULANext normal/bright rows:
+   vertical, since .clut-pair (above) lays its two halves out side by side. */
+#color-rail .clut-divider {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+    background: var(--border-light);
+    margin: 0 var(--space-xs);
+}
+
+/* --rail-icon-size, not --clut-btn-size: this is the default for every
+   swatch in the rail EXCEPT the 256-entry dense grid, which overrides it
+   back down to its own small size below (.indexed-dense .color-swatch) -
+   at higher specificity, so it wins regardless of which rule comes first
+   in this file. */
+#color-rail .color-swatch {
+    width: var(--rail-icon-size);
+    height: var(--rail-icon-size);
+    min-height: 0;
+    aspect-ratio: auto;
+}
+
+/* Sits below its channel's swatch grid, not beside it. */
+#color-rail .clut-transparent-box {
+    margin-top: 2px;
+}
+
+/* Bright and Flash each carry a "use existing" box under the toggle
+   (2026-10-08), stacked the way the Ink and Paper groups stack theirs: one
+   icon wide, so the row still fits the rail's two columns. */
+#color-rail .clut-bit-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: var(--rail-icon-size);
+}
+
+#color-rail .clut-bit-col > .btn-captioned {
+    width: var(--rail-icon-size);
+}
+
+/* ULAplus: the CLUT's own box sits centred under the picker. */
+#color-rail .clut-keep-clut {
+    align-self: center;
+}
+
+/* While a box is on, the control it overrides is still the artist's choice
+   but is not what a stroke writes, so it is drawn faded - the same idea as
+   the draw-mode button that loses its fill while Recolour is on. */
+.flash-btn.is-kept,
+.clut-picker.is-kept .clut-select-btn {
+    opacity: 0.45;
+}
+
+/* Bright / Flash: side by side, one icon-width column each - the rail
+   widened to fit two columns (2026-08-26, for the CLUT/GigaScreen pickers)
+   with plenty of room to spare, so there is no longer a reason to stack
+   these two and spend twice the vertical space for it. Still at the top of
+   the column (index.html DOM order), just laid out across it instead of
+   down it.
+
+   justify-content: center (not just align-items) matters here: #colour-bits
+   is a plain .toolbar-section, whose base rule (line 389 above) sets no
+   align-items of its own, so the default `stretch` makes .clut-bits fill
+   #colour-bits' full width rather than sizing to its own two icons - without
+   centering its own content explicitly, Bright/Flash would sit flush against
+   the left edge of that stretched box while .clut-pair (Ink/Paper) centred
+   itself inside the equally-wide #toolbar-color, visibly misaligning the two
+   rows. Same 4px gap as .clut-pair, so the two rows' widths (and therefore
+   centres) match too. */
+#color-rail .clut-bits {
+    display: flex;
+    flex-direction: row;
+    /* GigaScreen has three toggles (Bright A, Bright B, Flash) and the rail
+       holds two icon columns, so the third wraps onto a row of its own. */
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+/* The native checkbox drives state/AT but the icon shows it — hide the box. */
+#color-rail .clut-bit input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* A caption is more likely to need to wrap in a narrow rail than it ever
+   was across a wide bar. */
+#color-rail .btn-label {
+    font-size: var(--font-size-xs);
+    margin-bottom: 3px; /* clears the ring round a selected swatch */
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+/* A caption never widens its toggle's column: the wrapper is exactly one icon
+   wide, so a caption longer than the icon wraps (above) instead of pushing
+   the Bright/Flash row out of line with Ink/Paper and the GigaScreen view
+   picker. The shrink-to-fit wrapper otherwise took the caption's full
+   one-line width - 'Bright A' in a wide font such as DejaVu Sans is 1.5px
+   wider than the icon, and a longer translation is more. */
+#color-rail .clut-bits > .btn-captioned {
+    width: var(--rail-icon-size);
+}
+
+/* Fallback for any future button-styled .clut-selector row that genuinely
+   needs to wrap (a text label wider than one icon column). Both current
+   selector rows - the ULAplus CLUT picker and the GigaScreen view picker,
+   immediately below - carry a more specific modifier class that overrides
+   this with a fixed grid instead, so neither actually wraps any more; this
+   stays as the shared base .clut-selector keeps them excluded from the
+   swatch-row rules above. */
+#color-rail .clut-row.clut-selector {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+/* ULAplus CLUT selector (0-3): a fixed 2x2 grid of --rail-icon-size squares,
+   the same size as every swatch and toggle in the rail, rather than small
+   text buttons wrapping freely - one glance reads as "four equal choices"
+   the way a real hardware CLUT bank switch would. Three classes (not two)
+   for the same reason the indexed-dense grid needs them further down this
+   file: #color-rail .clut-row.clut-selector above sets `display` on the
+   same element at equal specificity otherwise, so which wins would depend
+   on source order alone. */
+#color-rail .clut-row.clut-selector.clut-picker {
+    display: grid;
+    grid-template-columns: repeat(2, var(--rail-icon-size));
+    grid-template-rows: repeat(2, var(--rail-icon-size));
+    gap: 3px;
+}
+
+/* GigaScreen display row: Average and Flicker each span both columns on a
+   row of their own (they show both screens, so they read as the odd ones
+   out above the pair, and their words need the width in most languages);
+   A and B are two single-column buttons on the row beneath - default grid
+   auto-placement puts them there once the two wide rows are claimed.
+   grid-template-rows matters here even though every row is the same
+   height: without it, rows auto-size to content, and a button's own
+   `height` loses to the utilities-layer `.panel-button { height: auto }`
+   reset (later @layer always wins over specificity) - explicit row
+   tracks give the default grid stretch alignment a fixed height to fill
+   instead, the same mechanism .clut-picker already relies on above. */
+#color-rail .clut-row.clut-selector.giga-picker {
+    display: grid;
+    grid-template-columns: repeat(2, var(--rail-icon-size));
+    grid-template-rows: repeat(3, var(--rail-icon-size));
+    gap: 3px;
+    /* Same reason .clut-bits needs justify-content: center (above) - this
+       grid is itself stretched to #colour-bits' full width by that section's
+       default align-items: stretch, so without this its fixed-size tracks
+       pack to the left/start edge instead of lining up with Bright/Flash
+       and Ink/Paper's shared centre column. */
+    justify-content: center;
+}
+
+#color-rail .clut-picker .clut-select-btn,
+#color-rail .giga-picker .clut-select-btn {
+    width: var(--rail-icon-size);
+    height: var(--rail-icon-size);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-sm);
+}
+
+/* Overrides the shared button-sizing rule's width above - same specificity
+   (one id + two classes/attributes each), so it must come AFTER that rule
+   in source order to win. Height stays the single-icon --rail-icon-size;
+   only the width stretches across the spanned grid-column pair. */
+#color-rail .giga-picker [data-giga-view="average"],
+#color-rail .giga-picker [data-giga-view="flicker"] {
+    grid-column: span 2;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* GigaScreen Paint grid: the four blends a cell can show, as a 2x2 block of
+   ordinary rail swatches (sized by #color-rail .color-swatch above). Three
+   classes for the reason .clut-picker gives. */
+#color-rail .clut-row.clut-selector.giga-slots {
+    display: grid;
+    grid-template-columns: repeat(2, var(--rail-icon-size));
+    gap: 3px;
+    justify-content: center;
+}
+
+/* Next indexed palettes (up to 256 entries): the 16-or-fewer case already
+   gets the standard one-column swatch grid from .clut-row above (it
+   matches both .clut-row and .indexed-palette-grid), at the full
+   --rail-icon-size; the 256-entry case deliberately stays its OWN small
+   "dense" size (27px, below) regardless of how big --rail-icon-size
+   grows, rather than tracking it - at --rail-icon-size there is no
+   per-swatch detail to gain from a bigger box, and 256 of them at full
+   size would be a very long scroll for nothing. Dense goes several
+   columns wide instead of one, so a "row" of colour still reads as a
+   reasonable width in a rail this wide rather than one small swatch
+   looking lost in the middle of it. Row-flow (the default), not
+   column-flow: the rail scrolls VERTICALLY, unlike the old horizontal
+   #color-bar version this replaces. The global .indexed-palette-grid rule
+   sets max-height: 40vh for the #color-bar version; we must NOT apply that
+   here, so the content can expand and the rail itself scrolls instead. */
+#color-rail .indexed-palette-grid {
+    max-height: none;
+    overflow-y: visible;
+}
+
+/* Three classes, not two: the element built by ClutBar._buildIndexedGrid
+   carries clut-row, indexed-palette-grid AND indexed-dense together, and
+   `#color-rail .clut-row:not(.clut-selector)` above also sets
+   grid-template-columns on that same element at EQUAL specificity (one id +
+   two classes each) — so without the extra .clut-row here, which selector
+   wins would depend only on source order in this file, silently, with
+   nothing to catch a future reordering. Matching all three classes bumps
+   this to one id + three classes so it always wins regardless of order.
+   4 columns of 27px (+3 3px gaps) = 117px, inside the rail's ~123px usable
+   width (--colorrail-width 140px minus its own padding and border) with a
+   6px margin for zoom rounding - measured 2026-08-26 (M, when the swatch
+   was 18px and left 42px of the rail unused: the fix that grew it to fill
+   that space), re-check against tests/browser/color-rail.spec.js's width
+   sweep before changing either figure. One size for every pointer type now
+   (no coarse-pointer override): the rail's fixed width, not comfort, is
+   what capped this size, and it caps every pointer type the same way -
+   28px is the true maximum before the grid would exceed 123px, so 27px is
+   already close to that ceiling regardless of touch vs mouse. */
+#color-rail .clut-row.indexed-palette-grid.indexed-dense {
+    grid-template-columns: repeat(4, 27px);
+}
+
+#color-rail .indexed-palette-grid.indexed-dense .color-swatch {
+    width: 27px;
+    height: 27px;
+}
+
+/* ===== Panel chrome (tpl-panel) ===== */
+
+.panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--panel-header-height);
+    padding: 0 var(--space-xs) 0 10px;
+    background: transparent;
+    cursor: pointer;
+    user-select: none;
+}
+
+.panel-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.panel-collapse {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    position: relative;
+}
+
+.panel-collapse::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transform-origin: center;
+    transition: transform var(--transition-fast);
+}
+
+.panel-collapse[aria-expanded="false"]::before {
+    transform: rotate(-45deg);
+}
+
+.panel-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: 2px 10px 10px;
+}
+
+.panel-subheading {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-secondary);
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--border-color);
+}
+
+/* Tick boxes: a neutral outlined box with a light tick, not a coloured one -
+   a tick says "on", and on is neutral (css/variables.css). :where() keeps
+   this weaker than any rule that sizes or hides a box of its own. */
+:where(input[type="checkbox"]) {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: var(--input-bg);
+    border: 1.5px solid var(--switch-on-line);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+}
+
+:where(input[type="checkbox"])::after {
+    content: '';
+    width: 8px;
+    height: 4px;
+    margin-top: -2px;
+    border-left: 2px solid var(--switch-on-text);
+    border-bottom: 2px solid var(--switch-on-text);
+    transform: rotate(-45deg) scale(0);
+}
+
+:where(input[type="checkbox"]:checked) {
+    background: var(--switch-on-bg);
+}
+
+:where(input[type="checkbox"]:checked)::after {
+    transform: rotate(-45deg);
+}
+
+:where(input[type="checkbox"]:disabled) {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.panel-help {
+    font-size: var(--font-size-xs);
+    /* --text-secondary, not --text-muted: these are instructions to read, and
+       muted grey fell below the 4.5:1 contrast minimum in seven of the eight
+       themes (measured 2026-09-27). */
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+/* The hints sit in <small>, whose browser default (font-size: smaller) took
+   the already-small --font-size-xs down to about 8px. */
+.panel-help small {
+    font-size: inherit;
+}
+
+.panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-bottom: var(--space-xs);
+}
+
+.panel-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.panel-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.panel-row.input-row label {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.button-row > .panel-button {
+    flex: 1 1 auto;
+}
+
+.panel-button {
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+    overflow-wrap: anywhere;
+}
+
+.panel-button:hover:not(:disabled) {
+    background: var(--bg-hover);
+}
+
+.panel-button:disabled {
+    border-color: var(--border-color);
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.panel-button.small {
+    padding: 2px var(--space-xs);
+    font-size: var(--font-size-xs);
+}
+
+.panel-button.primary {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--on-accent);
+    font-weight: var(--font-weight-bold);
+}
+
+.panel-button.primary:hover:not(:disabled) {
+    background: var(--accent-secondary);
+}
+
+.panel-button.primary:disabled {
+    background: var(--btn-bg);
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.panel-button.danger {
+    background: color-mix(in srgb, var(--accent-error) 25%, var(--btn-bg));
+    border-color: var(--accent-error);
+}
+
+.panel-button.toggle.active,
+.panel-button.active {
+    background: var(--switch-on-bg);
+    border-color: var(--switch-on-line);
+    color: var(--switch-on-text);
+}
+
+.panel-button.full-width {
+    width: 100%;
+}
+
+.panel-select,
+.panel-input {
+    padding: 2px var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    min-width: 0;
+}
+
+.panel-input.small {
+    width: 56px;
+}
+
+.slider-value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    min-width: 3.5em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.image-info .info-content {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.image-info .filename {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*
+ * A standing condition the artist needs to act on, not an alert: a preset
+ * loaded its thumbnail because the linked photo was not reachable. Warning
+ * colour on the rule only, so it reads as a note beside the file info rather
+ * than an error block over it.
+ */
+.panel-note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+    padding-left: var(--space-sm);
+    border-left: 2px solid var(--warning-color);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+/* ===== Tool options (OptionControls rows) ===== */
+
+.tool-option {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tool-option > label,
+.tool-option > .tool-option-heading,
+.tp-shift-opts > label,
+.tool-option > .tp-shift-heading {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+}
+
+.tool-option select,
+.tool-option .opt-input:not([type="range"]):not([type="checkbox"]) {
+    width: 100%;
+    padding: 3px var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+.tool-option input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.opt-value {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* An option rendered as a grid of pictures (the shape list). Deliberately the
+   tool rail's own layout and button — same .tool-btn, same printed group
+   heading — because it is the same job: pick one of a set of things you
+   recognise by sight. auto-fill rather than a fixed column count, so the grid
+   reflows with the panel and the ui-scale instead of overflowing it. */
+/* Tighter than the rail's 34px minimum on purpose: THIRTY shapes sit here, and
+   the rows the grid saves are rows the shape's own options move up into view.
+   A picked shape has to bring its dial with it on a laptop screen, not push it
+   under the fold — which a 5-column grid did (measured 2026-08-04: 623px of
+   panel, Thickness the last row visible at 900px tall). */
+.opt-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: var(--space-xs);
+    width: 100%;
+}
+
+.opt-icon-grid > .tool-btn {
+    width: 100%;
+    min-height: 0;          /* the cell width squares it off via aspect-ratio */
+}
+
+/* Matches .tool-group-label, one step quieter: inside a panel it is a
+   sub-heading under the option's own label, not a region title. */
+.opt-icon-group-label {
+    grid-column: 1 / -1;
+    margin: var(--space-xs) 0 0;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.opt-icon-group-label:first-child {
+    margin-top: 0;
+}
+
+/* The pixel rasters are drawn to fill their viewBox, so they take the button's
+   glyph size directly rather than the 20px a stroked symbol wants. */
+.opt-icon-grid .shape-icon {
+    width: 78%;
+    height: 78%;
+}
+
+.opt-textarea {
+    width: 100%;
+    padding: var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family);
+    resize: vertical;
+}
+
+.tool-option-hint {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.tool-option-separator {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: var(--space-xs) 0;
+}
+
+/* Transform-panel control groups: a button and the settings that only feed it
+   (Outline + gap/thickness, Shift + step/wrap) read as one bordered unit. */
+.tp-group {
+    padding: var(--space-xs);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+/* A directional pad - one square control showing all four arrows as a
+   single pan-cursor glyph (icon-move: the arrows meet at the centre with no
+   gap), the same icon the Move/Pan tool uses on the rail. Four buttons
+   still sit UNDER it, one per pie-slice from centre to corner, so each
+   direction keeps its own hover, focus and screen-reader name — splitting
+   the icon into four separately-bordered squares (the first version of this
+   control) reads as four things, not one. `overflow: hidden` + the shared
+   border-radius keeps a slice's rendering from poking past the pad's
+   rounded corners. Shared by the Transform panel's Shift and the Reference
+   panel's Offset, wherever four actions nudge something in four
+   directions. */
+.dir-pad {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    background: var(--btn-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    /* Both host containers (.tool-option, .panel-section) are flex columns,
+       whose cross axis is horizontal - align-self is what centres a fixed-
+       width item there instead of it sitting at the column's start edge. */
+    align-self: center;
+}
+
+.dir-pad-zone {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+/* A disabled zone (no image loaded, in the Reference panel's case) must not
+   invite a click that would do nothing: pointer-events: none blocks both the
+   hover fill below and the click itself, on top of the button's own
+   disabled state. */
+.dir-pad-zone:disabled {
+    pointer-events: none;
+    opacity: 0.35;
+}
+
+.dir-pad-zone-up    { clip-path: polygon(50% 50%, 0 0, 100% 0); }
+.dir-pad-zone-right { clip-path: polygon(50% 50%, 100% 0, 100% 100%); }
+.dir-pad-zone-down  { clip-path: polygon(50% 50%, 100% 100%, 0 100%); }
+.dir-pad-zone-left  { clip-path: polygon(50% 50%, 0 100%, 0 0); }
+
+/* Three-by-three variant (the Transform panel's shift pad). Each zone is
+   clipped to its own ninth, so the boundaries are straight lines between
+   ninths rather than wedges from the centre. The glyph fills the whole pad,
+   because each icon-dirpad9-* symbol is drawn inside its own ninth. The
+   centre ninth has no zone, so it stays empty. */
+.dir-pad--nine .dir-pad-zone { clip-path: none; }
+.dir-pad--nine .dir-pad-glyph { inset: 0; width: 100%; height: 100%; }
+.dir-pad--nine .dir-pad-zone-upLeft    { clip-path: inset(0 66.67% 66.67% 0); }
+.dir-pad--nine .dir-pad-zone-up        { clip-path: inset(0 33.33% 66.67% 33.33%); }
+.dir-pad--nine .dir-pad-zone-upRight   { clip-path: inset(0 0 66.67% 66.67%); }
+.dir-pad--nine .dir-pad-zone-left      { clip-path: inset(33.33% 66.67% 33.33% 0); }
+.dir-pad--nine .dir-pad-zone-right     { clip-path: inset(33.33% 0 33.33% 66.67%); }
+.dir-pad--nine .dir-pad-zone-downLeft  { clip-path: inset(66.67% 66.67% 0 0); }
+.dir-pad--nine .dir-pad-zone-down      { clip-path: inset(66.67% 33.33% 0 33.33%); }
+.dir-pad--nine .dir-pad-zone-downRight { clip-path: inset(66.67% 0 0 66.67%); }
+.tp-shift-move-row[hidden], .tp-shift-move-row span[hidden] { display: none; }
+
+/* Each zone owns its own quarter of icon-move (see the icon-dirpad-* symbols
+   in index.html — the same path data icon-move uses, split so each quadrant
+   is its own glyph) rather than sharing one always-filled background icon.
+   At rest it is hollow (stroked, not filled) so the pad reads as four equal
+   options; hovering, focusing or pressing ONE zone fills that zone's own
+   glyph solid, which is the "which way am I about to move it" feedback —
+   replacing a flat grey wash over the whole pie-slice, which said "this
+   segment is live" but not which direction it was. Sized/positioned exactly
+   like the old shared icon, so the four glyphs still meet at a shared centre
+   with no gap. `pointer-events: none` keeps the glyph out of the button's
+   own hit-testing (redundant under the parent's clip-path, kept for safety
+   since this element still paints on top of it). */
+.dir-pad-glyph {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 104px;
+    height: 104px;
+    pointer-events: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-linejoin: round;
+}
+
+.dir-pad-zone:hover .dir-pad-glyph,
+.dir-pad-zone:focus-visible .dir-pad-glyph,
+.dir-pad-zone:active .dir-pad-glyph {
+    fill: currentColor;
+    stroke: none;
+}
+
+.tp-shift-opts {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+}
+
+.tp-shift-opts select {
+    flex: 1 1 0;
+    min-width: 6em;
+}
+
+/* The words stay beside their tick box; the step list gives way first. */
+.tp-shift-opts > label {
+    flex-wrap: nowrap;
+}
+
+.no-options {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+}
+
+.tool-option-slot > [data-slot] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* ===== Slider decoration (range + number + step buttons) ===== */
+
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    width: 100%;
+}
+
+.slider-row input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.slider-step {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.slider-step:hover {
+    background: var(--bg-hover);
+}
+
+.slider-num {
+    font-family: var(--font-mono);
+    width: 44px;
+    flex: 0 0 auto;
+    padding: 1px 2px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.slider-num::-webkit-outer-spin-button,
+.slider-num::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* ===== Layer panel ===== */
+
+#layer-list,
+#stamp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.layer-item,
+.stamp-item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px var(--space-xs);
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.layer-item:hover,
+.stamp-item:hover {
+    background: var(--bg-hover);
+}
+
+.layer-item.current,
+.stamp-item.current {
+    background: var(--bg-active);
+    box-shadow: inset 2px 0 0 var(--accent-primary);
+}
+
+.layer-item.selected {
+    background: var(--state-dim-bg);
+}
+
+.layer-item.current.selected {
+    background: var(--bg-active);
+}
+
+.layer-item.draw-target {
+    border-color: var(--accent-success);
+}
+
+.layer-btn,
+.stamp-btn {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+}
+
+.layer-btn:hover,
+.stamp-btn:hover {
+    background: var(--bg-active);
+    color: var(--text-primary);
+}
+
+.layer-btn .row-icon,
+.stamp-btn .row-icon,
+.layer-ctrl-btn .row-icon {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    pointer-events: none;
+}
+
+.layer-checkbox.checked,
+.stamp-xor.active {
+    color: var(--accent-primary);
+}
+
+/* A stamp that places its own colours ignores XOR: the button stays, dimmed. */
+.stamp-xor.is-ignored {
+    opacity: 0.4;
+}
+
+/* Stamp settings in the Transform panel: the show-through boxes sit in a row that wraps. */
+.tp-show-through-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.tp-show-through-heading {
+    flex-basis: 100%;
+}
+
+.tp-st-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.layer-visibility:not(.visible),
+.stamp-visibility:not(.visible) {
+    color: var(--text-muted);
+}
+
+.layer-lock.locked {
+    color: var(--accent-warning);
+}
+
+.layer-name,
+.stamp-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.layer-rename-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 1px var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--accent-primary);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+#layer-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-xs) 6px;
+    flex-wrap: wrap;
+}
+
+#layer-controls .btn-label {
+    font-size: var(--font-size-xs);
+}
+
+.layer-ctrl-btn {
+    width: 34px;   /* not min-width: css/utilities.css resets that on every button */
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.layer-ctrl-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+}
+
+.layer-ctrl-btn:disabled {
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.layer-ctrl-btn.layer-ctrl-wide {
+    width: auto;
+    padding: 0 var(--space-sm);
+    font-size: var(--font-size-xs);
+}
+
+.layer-ctrl-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--border-color);
+    margin: 0 2px;
+}
+
+/* ===== Animation panel and strip (anim-*) ===== */
+
+/* Under the zoom strip: play controls, the frames side by side, frame buttons */
+#animation-strip {
+    grid-row: 3;
+    grid-column: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--bg-bar);
+    border-top: 1px solid var(--border-color);
+}
+
+#animation-strip[hidden] { display: none; }
+
+.anim-play-column { min-width: 0; }
+
+#animation-strip .anim-transport,
+#animation-strip .anim-frame-controls { flex-wrap: nowrap; }
+
+.anim-scrub-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    /* The buttons above set the column's width, not the slider */
+    width: 0;
+    min-width: 100%;
+}
+
+.anim-transport,
+.anim-frame-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    margin: var(--space-xs) 0;
+}
+
+.anim-buttons { display: flex; gap: var(--space-xs); margin: var(--space-xs) 0; }
+.anim-buttons .panel-button { flex: 1 1 0; min-width: 0; }
+
+.anim-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: var(--space-xs) 0;
+    font-size: var(--font-size-xs);
+}
+
+.anim-transport .layer-ctrl-btn { flex: 1 1 0; }
+
+.anim-transport .layer-ctrl-btn.active {
+    background: var(--accent-bg);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.anim-picker-row select,
+.anim-scrub-row .anim-scrub {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.anim-readout {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+}
+
+.anim-strip {
+    display: flex;
+    gap: var(--space-xs);
+    overflow-x: auto;
+    padding: var(--space-xs) 0;
+}
+
+.anim-frame {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.anim-frame.current {
+    background: var(--accent-bg);
+    border-color: var(--accent-primary);
+}
+
+.anim-thumb {
+    display: block;
+    width: auto;
+    height: 48px;
+    max-width: 96px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.anim-frame-label {
+    display: flex;
+    gap: var(--space-xs);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+}
+
+.anim-frame-label small {
+    color: var(--text-muted);
+}
+
+.anim-delay-row .anim-delay,
+.anim-range-row input {
+    width: 4.5em;
+}
+
+.layer-btn.layer-animated.active,
+.layer-btn.preview-tint.active {
+    color: var(--accent-primary);
+}
+
+.layer-item.layer-preview {
+    flex-wrap: wrap;
+    border-style: dashed;
+}
+
+.layer-item.layer-preview .layer-name {
+    font-style: italic;
+}
+
+.layer-item.layer-preview .preview-opacity {
+    flex: 1 1 60px;
+    min-width: 40px;
+}
+
+.anim-trace {
+    padding: 0 4px;
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.anim-trace.active {
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+.new-sprite-quick {
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+/* ===== Pattern browser (psb-*) ===== */
+
+.psb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.psb-tabs {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+}
+
+.psb-tab {
+    flex: 1 1 auto;
+    padding: 2px var(--space-xs);
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+}
+
+.psb-tab.active {
+    background: var(--switch-on-bg);
+    border-color: var(--switch-on-line);
+    color: var(--switch-on-text);
+}
+
+.psb-search {
+    width: 100%;
+    padding: 3px var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+/* Cells are a FIXED 64px, not a 1fr share of the panel: the thumbnail inside is a
+   whole pattern tile at an integer zoom (Helpers.createPatternPreview), so a cell
+   that flexed with the panel width would either clip the tile or leave a ragged
+   margin. auto-fill packs as many 64px cells per row as the panel currently holds. */
+/* Cells are a FIXED 64px, not a 1fr share of the panel: the thumbnail inside is a
+   whole pattern tile at an integer zoom (Helpers.createPatternPreview), so a cell
+   that flexed with the panel width would either clip the tile or leave a ragged
+   margin. auto-fill packs as many cells per row as the panel currently holds. */
+.psb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 66px);
+    justify-content: space-between;
+    gap: var(--space-xs);
+    overflow-y: auto;
+    min-height: 80px;
+    max-height: 300px;
+    flex: 1 1 auto;
+    padding: 2px;
+}
+
+/* content-box against the global border-box reset: the 64px is the THUMBNAIL's
+   space, and the border has to sit outside it. Under border-box the frame steals a
+   pixel from each edge, the 64px canvas is squeezed into 62, and the integer zoom it
+   was drawn at is lost to a 0.97 rescale — the exact defect this panel had. */
+.pattern-item {
+    position: relative;
+    box-sizing: content-box;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--checker-light);
+}
+
+.pattern-item:hover {
+    border-color: var(--text-primary);
+}
+
+.pattern-item.selected {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+}
+
+/* The thumbnail is a canvas already sized in device pixels by
+   Helpers.createPatternPreview; it is centred, never stretched, because any CSS
+   scaling here would undo the integer zoom it was drawn at. */
+.pattern-thumbnail {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* flex-shrink: 0 or a cell one pixel too small silently rescales the canvas
+   instead of overflowing, which is the failure mode that hides itself. */
+.pattern-thumbnail canvas {
+    display: block;
+    flex: 0 0 auto;
+    image-rendering: pixelated;
+}
+
+.pattern-error {
+    background: var(--accent-error);
+    opacity: 0.3;
+}
+
+.psb-item-delete {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    background: var(--accent-error);
+    border: none;
+    border-radius: 0 0 0 var(--radius-sm);
+    color: var(--on-error);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+}
+
+.pattern-item:hover .psb-item-delete {
+    display: block;
+}
+
+.psb-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.psb-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+}
+
+.psb-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.psb-apply-btn,
+.psb-create-btn,
+.psb-picture-btn,
+.psb-cap-btn,
+.psb-export-btn,
+.psb-import-btn {
+    padding: 2px var(--space-sm);
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+}
+
+.psb-apply-btn:disabled {
+    color: var(--text-muted);
+    cursor: default;
+}
+
+/* No width/height here: the canvas carries its own CSS size, derived from the
+   integer zoom it was drawn at. Pinning it would rescale the pattern by a fraction,
+   which is exactly what the preview exists to avoid — and content-box for the same
+   reason, so the border frames the pattern rather than eating two pixels of it. */
+.psb-canvas {
+    box-sizing: content-box;
+    border: 1px solid var(--border-color);
+    image-rendering: pixelated;
+    align-self: center;
+}
+
+.psb-mine-actions {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.psb-capture-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+}
+
+.psb-capture-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+/* ===== Pattern creator dialog (pc-*) ===== */
+
+.pattern-creator-dialog {
+    width: min(720px, 92vw);
+}
+
+.pc-layout {
+    display: grid;
+    grid-template-columns: 160px 1fr 150px;
+    gap: var(--space-md);
+    min-height: 0;
+}
+
+.pc-library,
+.pc-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.pc-library-title,
+.pc-preview-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-secondary);
+}
+
+.pc-library-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    max-height: 420px;
+}
+
+.pc-library-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 2px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.pc-library-item:hover {
+    background: var(--bg-hover);
+}
+
+.pc-library-item--active {
+    border-color: var(--accent-primary);
+}
+
+.pc-library-thumb {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    image-rendering: pixelated;
+    border: 1px solid var(--border-color);
+}
+
+.pc-library-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pc-library-use,
+.pc-library-delete {
+    flex: 0 0 auto;
+    padding: 1px 4px;
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.pc-library-empty {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+.pc-center {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+.pc-size-tabs,
+.pc-toolbar {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.pc-size-tabs button {
+    padding: 2px var(--space-sm);
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+}
+
+.pc-size-tabs button.active {
+    background: var(--switch-on-bg);
+    border-color: var(--switch-on-line);
+    color: var(--switch-on-text);
+}
+
+.pc-toolbar .tool-btn {
+    width: 30px;
+    min-height: 30px;
+    aspect-ratio: auto;
+    font-size: var(--font-size-sm);
+}
+
+.pc-canvas {
+    width: 256px;
+    height: 256px;
+    border: 1px solid var(--border-color);
+    image-rendering: pixelated;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.pc-status {
+    min-height: 1.2em;
+    font-size: var(--font-size-xs);
+    color: var(--accent-warning);
+}
+
+.pc-actions {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.pc-name {
+    flex: 1 1 120px;
+    min-width: 0;
+    padding: 2px var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+.pc-btn {
+    padding: 2px var(--space-sm);
+    background: var(--btn-bg);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--font-size-xs);
+    cursor: pointer;
+}
+
+.pc-btn:hover {
+    background: var(--bg-hover);
+}
+
+/* content-box for the same reason as .psb-canvas: the canvas sets its own CSS size
+   from an integer zoom, and a border-box border would rescale it. */
+.pc-preview-canvas {
+    box-sizing: content-box;
+    border: 1px solid var(--border-color);
+    image-rendering: pixelated;
+    align-self: center;
+}
+
+.pc-preview-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* ===== Dialogs ===== */
+
+.app-dialog {
+    /* The reset clears every margin, and a dialog is centred by its own. */
+    margin: auto;
+    padding: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    box-shadow: var(--dialog-shadow);
+    max-width: 92vw;
+    max-height: 90vh;
+    /* The visible viewport, so a dialog cannot run under a tablet's
+       address bar and take its buttons with it (2026-09-16). The vh line
+       above is the fallback where dvh is unknown. */
+    max-height: 90dvh;
+}
+
+/* Header and buttons stay put and only the body scrolls. The whole dialog
+   used to scroll as one, so OK/Cancel slid out of view with the content -
+   Preferences at every window size, the Sprite Editor in a short
+   window (found 2026-09-27). [open] only: a closed <dialog> must keep the
+   browser's display: none. */
+/* Opening a dialog focuses the dialog itself when it has no field to start in;
+   a ring round the whole window marks no control. */
+.app-dialog:focus-visible {
+    outline: none;
+}
+
+/* Fields inside a dialog that no rule of their own styles. :where() has no
+   weight, so any class below still wins. */
+:where(.app-dialog) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
+    padding: 3px 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+.app-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.app-dialog[open] > .app-dialog-header,
+.app-dialog[open] > .app-dialog-footer {
+    flex: none;
+}
+
+.app-dialog[open] > .app-dialog-body {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.app-dialog::backdrop {
+    background: var(--scrim);
+}
+
+.app-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: 12px var(--space-md);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.app-dialog-title {
+    font-family: var(--font-display);
+    font-size: calc(18px * var(--ui-font-scale));
+    font-weight: var(--font-weight-bold);
+    line-height: 1.2;
+}
+
+.app-dialog-close {
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: var(--font-size-lg);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.app-dialog-close:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.app-dialog-body {
+    padding: var(--space-md);
+    overflow: auto;
+    font-size: var(--font-size-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.app-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding: 12px var(--space-md);
+    border-top: 1px solid var(--border-color);
+}
+
+.dialog-select {
+    width: 100%;
+    padding: var(--space-xs);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+.preferences-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 240px;
+}
+
+/* Import conversion dialog (Phase 8): quantized live preview + adjustments */
+.import-dialog-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-md);
+    min-width: 280px;
+}
+
+/* The chosen conversion, at a whole multiple of 256 x 192 (ImportDialog.previewScale) */
+.import-preview-large {
+    flex: none;
+    width: calc(256px * var(--import-preview-scale, 2));
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    image-rendering: pixelated;
+    outline: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+
+.import-side {
+    display: flex;
+    flex: 1 1 22rem;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+    max-width: 34rem;
+}
+
+/* Anything may be wider than the usual dialog here: the preview is the point */
+.app-dialog.import-conversion-dialog {
+    max-width: calc(100% - 2 * var(--space-md));
+}
+
+/*
+ * Three conversions side by side. Comparing is the whole point - measured on
+ * real photographs each method won a different metric and lost the others, so
+ * the only way to choose is to see them together. Small here, and the chosen
+ * one large beside them. They shrink rather than scroll, because a method
+ * hidden off the right edge is a method nobody picks.
+ */
+.import-methods {
+    display: flex;
+    gap: var(--space-xs);
+    justify-content: center;
+}
+
+.import-method {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    background: none;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.import-method:hover {
+    border-color: var(--border-color);
+}
+
+.import-method.active {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.import-method__label {
+    font-size: var(--font-size-sm);
+}
+
+/* One of three side by side, so it sizes to its pane rather than the dialog. */
+.import-preview {
+    width: 8rem;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    image-rendering: pixelated;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+
+/*
+ * The picture's adjustments and its placement, side by side; on a window too
+ * narrow for both, the placement wraps underneath.
+ */
+.import-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.import-controls__group {
+    display: flex;
+    flex: 1 1 15rem;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+/* An animated GIF: all frames or one, and the slider that shows them */
+.import-frames {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.import-frames .tool-option {
+    flex: 1 1 15rem;
+}
+
+/* Offset fields and flips in a column, the direction pad beside them */
+.import-offset {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.import-offset__fields {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.import-offset .dir-pad {
+    flex: none;
+    width: 80px;
+    height: 80px;
+}
+
+.preferences-dialog-body h3 {
+    margin-top: var(--space-sm);
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.dialog-check-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+}
+
+/* Tape block editor (Phase 9) */
+.tape-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 340px;
+    max-width: 520px;
+}
+
+.tape-dialog-file {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tape-block-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 50vh;
+    max-height: 50dvh;
+    overflow-y: auto;
+}
+
+.tape-block-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+}
+
+.tape-block-row.is-screen {
+    border-color: var(--accent-primary);
+}
+
+.tape-block-num {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    min-width: 1.5em;
+    text-align: right;
+}
+
+.tape-block-desc {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.tape-block-size {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.tape-block-actions {
+    display: flex;
+    gap: 2px;
+}
+
+.tape-block-btn {
+    padding: 2px var(--space-xs);
+    min-width: 0;
+}
+
+.tape-block-empty {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    padding: var(--space-md);
+    text-align: center;
+}
+
+.preferences-dialog-body h3:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+/* Sprite Editor: its rows of buttons and fields. */
+.sprite-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.sprite-editor-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.sprite-editor-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.sprite-editor-row input[type="number"] {
+    width: 5em;
+}
+
+.se-counter {
+    font-family: var(--font-mono);
+}
+
+.pref-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+/* Preferences > Pen: a statement of fact rather than a control, so it reads
+   as prose and does not invite a click. */
+.pref-note {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+/* The pen check: press each control against the box and see what the browser
+   actually reports. touch-action none so a pen press cannot scroll the dialog
+   out from under the hand testing it. */
+/*
+ * A grouped block inside Preferences that is more than one control - the
+ * backup folder and the privacy statement. Same dashed frame as .pen-check,
+ * which is the existing "this is a unit, not a row" signal in this dialog.
+ */
+.pref-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin: var(--space-sm) 0;
+    padding: var(--space-sm);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.pref-block__label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.pref-block__hint,
+.pref-block__status {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    /* Store names and folder names are unbreakable tokens; without this a
+       long one pushes the dialog wider than the viewport. */
+    overflow-wrap: anywhere;
+}
+
+.pref-block__status {
+    color: var(--text-primary);
+}
+
+.pen-check {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-sm);
+    touch-action: none;
+}
+
+.pen-check__label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.pen-check__hint {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.pen-check__bits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.pen-check__bit {
+    padding: 2px var(--space-xs);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+/* Seen at least once = this control reaches the page at all (the useful
+   finding); lit = it is down right now. */
+.pen-check__bit--seen {
+    color: var(--text-primary);
+    border-color: var(--accent-color);
+}
+
+.pen-check__bit--lit {
+    background: var(--accent-color);
+    color: var(--on-accent);
+}
+
+.about-dialog-body {
+    text-align: center;
+    min-width: 240px;
+}
+
+.about-dialog-body .about-specs {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    margin-top: var(--space-md);
+}
+
+.about-dialog-body .about-meta {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    margin-top: var(--space-xs);
+}
+
+.about-dialog-body .about-links {
+    margin-top: var(--space-md);
+}
+
+.about-dialog-body .about-links a {
+    color: var(--accent-color);
+}
+
+.about-dialog-body .about-links a:hover {
+    text-decoration: underline;
+}
+
+.shortcuts-table {
+    width: 100%;
+    font-size: var(--font-size-sm);
+    border-collapse: collapse;
+}
+
+.shortcuts-table td {
+    padding: 2px var(--space-sm);
+}
+
+.shortcuts-table kbd {
+    padding: 1px 4px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-control);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+}
+
+/* ===== Tooltip ===== */
+
+/* Two stages in one node: the name tag appears on hover, and .app-tooltip-desc
+   is unhidden underneath it when the pointer stays put (js/ui/tooltip-manager.js).
+   `width: max-content` keeps the name stage as narrow as its own text while the
+   description stage still wraps at max-width. */
+.app-tooltip {
+    position: fixed;
+    z-index: var(--z-tooltip);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: max-content;
+    max-width: 240px;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    box-shadow: var(--glass-shadow);
+    pointer-events: none;
+}
+
+.app-tooltip-name {
+    font-weight: var(--font-weight-medium);
+}
+
+/* Secondary colour and a hairline above it, so the sentence reads as an
+   expansion of the name rather than a second name. */
+.app-tooltip-desc {
+    padding-top: 3px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+/* The status bar's draw-mode readout: present ONLY when the global mode is not
+   Normal, and in the accent colour, because it is explaining why a stroke may
+   be leaving no visible mark. */
+#draw-mode-status {
+    font-weight: var(--font-weight-medium);
+    color: var(--accent-primary);
+}
+
+/* The touch drawing switch. Quiet while touch behaves normally and in the
+   accent colour once it has been turned off, for the same reason the draw-mode
+   readout is: that is the state in which a gesture leaves no mark. */
+.status-toggle {
+    padding: 1px var(--space-xs);
+    font: inherit;
+    color: var(--text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.status-toggle:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-primary);
+}
+
+.status-toggle.is-off {
+    font-weight: var(--font-weight-medium);
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+
+/* ===== Canvas context menu ===== */
+
+.canvas-context-menu {
+    position: fixed;
+    z-index: var(--z-dropdown);
+    min-width: 160px;
+    padding: 6px;
+    margin: 0;
+    list-style: none;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    box-shadow: var(--glass-shadow);
+}
+
+.canvas-context-menu__item {
+    padding: var(--space-xs) 10px;
+    border-radius: var(--radius-xs);
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.canvas-context-menu__item:hover {
+    background: var(--bg-hover);
+}
+
+.canvas-context-menu__item--disabled {
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.canvas-context-menu__sep {
+    height: 1px;
+    margin: 5px var(--space-xs);
+    background: var(--border-color);
+}
+
+/* ============================================
+   Shared cell grid editor (Pattern Creator, map tile editor)
+   ============================================ */
+
+.pc-canvas-slot {
+    display: contents;
+}
+
+/* ============================================
+   Map editor dialog (Phase 11)
+   ============================================ */
+
+.map-editor-dialog {
+    width: min(960px, 96vw);
+}
+
+.me-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: var(--space-md);
+    min-height: 0;
+}
+
+.me-tiles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.me-section-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-secondary);
+}
+
+.me-tile-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-content: flex-start;
+    overflow-y: auto;
+    min-height: 56px;
+    max-height: 140px;
+    padding: 2px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.me-tile-thumb {
+    width: 24px;
+    height: 24px;
+    image-rendering: pixelated;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.me-tile-thumb--active {
+    border-color: var(--accent-primary);
+    outline: 1px solid var(--accent-primary);
+}
+
+.me-tile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+}
+
+.me-tile-toolbar {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.me-tile-toolbar .tool-btn {
+    width: 30px;
+    min-height: 30px;
+    aspect-ratio: auto;
+    font-size: var(--font-size-sm);
+}
+
+.me-tile-canvas {
+    width: 160px;
+    height: 160px;
+    border: 1px solid var(--border-color);
+    image-rendering: pixelated;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.me-attr-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.me-attr-row label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.me-attr-row select {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 1px 2px;
+    max-width: 90px;
+}
+
+.me-center {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.me-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.me-tool-group {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+.me-tool-group .tool-btn {
+    width: 30px;
+    min-height: 30px;
+    aspect-ratio: auto;
+    font-size: var(--font-size-sm);
+}
+
+/* Editor toolbars line captioned controls up with the plain ones. */
+.me-tool-group .btn-captioned {
+    align-self: flex-end;
+}
+
+.me-tool-group label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.me-width,
+.me-height {
+    width: 56px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 2px 4px;
+}
+
+.me-zoom-label {
+    min-width: 2.2em;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.me-name {
+    flex: 1 1 120px;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 2px var(--space-xs);
+}
+
+.me-viewport {
+    position: relative;
+    overflow: auto;
+    height: min(52vh, 520px);
+    height: min(52dvh, 520px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+}
+
+.me-sizer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.me-map-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    image-rendering: pixelated;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.me-bridges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+.me-export-format {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 2px 4px;
+}
+
+@media (pointer: coarse) {
+    .me-tile-thumb {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* ============================================
+   Font editor dialog (Phase 10)
+   ============================================ */
+
+.font-editor-dialog {
+    width: min(760px, 96vw);
+}
+
+.fe-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: var(--space-md);
+    min-height: 0;
+}
+
+.fe-left,
+.fe-center {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.fe-glyph-grid {
+    align-self: start;
+    max-width: 100%;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    image-rendering: pixelated;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.fe-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.fe-row label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.fe-row select,
+.fe-coverage {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 1px 2px;
+    min-width: 0;
+}
+
+.fe-library {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+}
+
+.fe-editor-slot {
+    align-self: center;
+}
+
+.fe-glyph-canvas {
+    border: 1px solid var(--border-color);
+    image-rendering: pixelated;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.fe-width,
+.fe-export-format {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 2px 4px;
+}
+
+.fe-cell-x,
+.fe-cell-y {
+    width: 52px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 2px 4px;
+}
+
+.fe-current {
+    margin-left: auto;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.fe-name {
+    flex: 1 1 120px;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    padding: 2px var(--space-xs);
+}
+
+
+/* ── Palette editor (ULAplus, Phase 12a) ─────────────────────────────── */
+
+.palette-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.palette-editor-hint {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 46ch;
+}
+
+.palette-editor-clut {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.palette-editor-clut-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    min-width: 4.5em;
+    overflow-wrap: break-word;
+}
+
+.palette-editor-swatches {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+}
+
+.palette-editor-swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    flex: 0 0 auto;
+}
+
+/* Visual gap between the ink half (0-7) and paper half (8-15) */
+.palette-editor-paper-start {
+    margin-left: var(--space-sm);
+}
+
+/* Hidden native colour picker, retargeted per swatch */
+.palette-editor-picker {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+    padding: 0;
+}
+
+/* ── Next indexed palettes (Phase 13) ────────────────────────────────── */
+
+/* 256-entry editor grid: tighter swatches, capped height, scrolls */
+.palette-editor-large {
+    max-height: min(60vh, 480px);
+    max-height: min(60dvh, 480px);
+    overflow-y: auto;
+}
+
+.palette-editor-large .palette-editor-swatch {
+    width: 16px;
+    height: 16px;
+}
+
+.palette-editor-large .palette-editor-clut-label {
+    min-width: 2.5em;
+    text-align: right;
+}
+
+/* The palette's own file and generator controls, under the swatches. */
+.palette-editor-tools {
+    margin-top: var(--space-md);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.palette-editor-tool-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+/* One column for the row labels, so the controls line up down the group. */
+.palette-editor-tool-label {
+    flex: 0 0 auto;
+    min-width: 6em;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.palette-editor-tool-button {
+    flex: 0 1 auto;
+}
+
+.palette-editor-kind,
+.palette-editor-index {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    padding: var(--space-xs);
+}
+
+/* Wide enough for three digits and the spinner Chrome puts beside them. */
+.palette-editor-index {
+    width: 5em;
+}
+
+.palette-editor-index-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+/* Left-rail index grid in indexed modes: 8 per row, scrolls past 64 */
+.indexed-palette-grid {
+    grid-template-columns: repeat(8, 1fr);
+    max-height: 40vh;
+    max-height: 40dvh;
+    overflow-y: auto;
+}
+
+.indexed-palette-grid .color-swatch {
+    min-height: 14px;
+}
+
+/* ── User presets ─────────────────────────────────────────────────────── */
+
+/*
+ * The save/load row sits AFTER #tool-options-content inside the Tool Options
+ * panel section, so it survives that content being rebuilt on every tool
+ * change (PanelSection.addExtra) and folds away with it when the panel is
+ * collapsed.
+ */
+.preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) 10px 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+.preset-bar-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+/* The names are the point of the list, so it takes the width it can get. */
+.preset-bar-select {
+    flex: 1 1 100%;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    padding: var(--space-xs);
+}
+
+.preset-bar-buttons {
+    display: flex;
+    gap: var(--space-xs);
+    flex: 1 1 100%;
+}
+
+.preset-bar-button {
+    flex: 1 1 auto;
+}
+
+/* ── The Presets panel ────────────────────────────────────────────────── */
+
+/* Which tool is being listed. Quiet, because it is a caption on the list
+   rather than a heading over it — the panel already has one of those. */
+.preset-panel-scope {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.preset-panel-list {
+    list-style: none;
+    margin: 0 0 var(--space-sm);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.preset-panel-item {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+}
+
+/* The name IS the load button: loading is what the row is for, so the target
+   is the whole width rather than an icon beside a label. */
+.preset-panel-load {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.preset-panel-load:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-color);
+}
+
+.preset-panel-action {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.preset-panel-action:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.preset-panel-action svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+.preset-panel-save {
+    width: 100%;
+}
+
+/* A library row is two lines: which tool, then what the preset changes about
+   it. Both are the load button, so the whole block is one target. */
+.preset-library-load {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    white-space: normal;
+}
+
+.preset-library-scope {
+    font-weight: 600;
+}
+
+/* The settings line is the long one. It wraps to two lines and then stops,
+   because a row that grows without limit turns the list into a document. */
+.preset-library-settings {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.preset-library-item {
+    align-items: stretch;
+}
+
+/* A pen or a finger needs the whole 44px, and the row grows to match. */
+@media (pointer: coarse) {
+    .preset-panel-action {
+        width: 44px;
+    }
+
+    .preset-panel-load {
+        padding: var(--space-sm);
+    }
+}
+
+/* ── Preset dialogs ───────────────────────────────────────────────────── */
+
+.preset-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.preset-field > label {
+    min-width: 5em;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.preset-field > input,
+.preset-field > select {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs);
+    font-size: var(--font-size-sm);
+}
+
+/* The description is a textarea, so its label sits at the top of the row. */
+.preset-field-tall {
+    align-items: flex-start;
+}
+
+.preset-field > textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs);
+    font-size: var(--font-size-sm);
+    font-family: inherit;
+    resize: vertical;
+}
+
+.preset-scopes {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm);
+}
+
+.preset-scopes-legend {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.preset-scope {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--font-size-sm);
+    padding: 2px 0;
+}
+
+.preset-manager-hint {
+    margin: 0 0 var(--space-sm);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+/* Every slot is listed, so the list scrolls rather than the dialog growing. */
+.preset-list {
+    max-height: min(60vh, 480px);
+    max-height: min(60dvh, 480px);
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.preset-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.preset-row:last-child {
+    border-bottom: none;
+}
+
+.preset-row-empty {
+    color: var(--text-muted);
+}
+
+.preset-row-number {
+    font-family: var(--font-mono);
+    min-width: 2em;
+    text-align: right;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.preset-row-name {
+    flex: 1 1 12em;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs);
+    font-size: var(--font-size-sm);
+}
+
+/* A slot with a shortcut says so on hover; the marker is the number itself. */
+.preset-row-keyed {
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: help;
+}
+
+.preset-row-description {
+    flex: 1 1 10em;
+    min-width: 0;
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs);
+    font-size: var(--font-size-xs);
+}
+
+.preset-row-empty-label {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* What the preset carries: one line, elided rather than wrapping the row. */
+.preset-row-carries {
+    flex: 1 1 10em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+.preset-row-actions {
+    display: flex;
+    gap: var(--space-xs);
+    flex: 0 0 auto;
+}
+
+.preset-row-button {
+    font-size: var(--font-size-xs);
+    padding: 2px var(--space-xs);
+}
+
+.preset-file-input {
+    display: none;
+}
+
+/* Narrow panels: the actions drop under the name rather than squeezing it. */
+@media (max-width: 720px) {
+    .preset-row {
+        flex-wrap: wrap;
+    }
+
+    .preset-row-description,
+    .preset-row-carries {
+        flex-basis: 100%;
+    }
+}
+
+} /* @layer components */
+
+/*
+ * The manual dialog. The manual is a document rather than a form, so it wants
+ * as much of the window as it can have - the two-column layout inside it (a
+ * contents list beside the text) collapses to one below 60rem, and at the
+ * default dialog width it would be permanently collapsed.
+ *
+ * Everything INSIDE it is styled by js/data/manual-content.js under `.manual`;
+ * only the frame belongs here.
+ */
+.manual-dialog {
+    width: 78rem;
+    height: 88vh;
+    height: 88dvh;
+    /* The reset zeroes dialog margins, which is fine for a box that sizes to
+       its content but pins an explicitly sized one to the top-left corner. */
+    margin: auto;
+}
+
+.manual-dialog .app-dialog-body {
+    display: flex;
+    min-height: 0;
+    height: 100%;
+    padding: 1.25rem;
+}
+
+.manual-dialog .manual {
+    flex: 1;
+    min-height: 0;
+}
+
+/* The manual's search (manual-search.js): the field, and below it the contents
+   or, while something is typed, what was found. */
+.manual-side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: var(--space-sm);
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+}
+
+.manual-side > * { flex: none; }
+
+.manual-side > .find-list,
+.manual-side > .mn-toc {
+    flex: 0 1 auto;
+    height: auto;
+    min-height: 0;
+}
+
+.manual-side > .manual-search-count {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+.manual-search-head {
+    margin-top: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.manual-search-row {
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.manual-side [role="option"] {
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.manual-side [role="option"]:hover { background: var(--bg-hover); }
+
+.manual-side [role="option"].active {
+    background: var(--bg-active);
+    outline: 1px solid var(--border-light);
+    outline-offset: -1px;
+}
+
+.search-mark {
+    background: var(--accent-bg);
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-primary);
+    text-underline-offset: .15em;
+}
+
+/* The place the search is showing, in the text; a table row has no rounded edge. */
+.manual .manual-search-here:not(tr) {
+    background: var(--bg-active);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 0 0 4px var(--bg-active), 0 0 0 6px var(--accent-primary);
+}
+
+.manual tr.manual-search-here > td {
+    background: var(--bg-active);
+    box-shadow: inset 0 2px var(--accent-primary), inset 0 -2px var(--accent-primary);
+}
+
+@media (max-width: 60rem) {
+    .manual-side { position: static; }
+    .manual-side > .find-list { max-height: 11rem; }
+}
+
+/* Image > Attributes > Change... (change-attributes-dialog.js) */
+.attr-change {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: min(90vw, 440px);
+}
+
+.attr-change-scope,
+.attr-change-count {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.attr-change-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.attr-change-side-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+}
+
+.attr-change-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.attr-change-caption {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.attr-change-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.attr-change-field legend {
+    width: 100%;
+    padding: 0;
+    font-size: var(--font-size-sm);
+}
+
+.attr-change-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: var(--font-size-sm);
+}
+
+.attr-change-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+}
+
+/* ── Font editor: all-characters map (Batch 10C2b) ────────────────────── */
+
+.font-editor-dialog.fe-wide {
+    width: min(1100px, 96vw);
+}
+
+.fe-map-tools {
+    display: inline-flex;
+    gap: var(--space-xs);
+    align-items: center;
+}
+
+.fe-map-viewport {
+    max-width: 100%;
+    max-height: 60vh;
+    max-height: 60dvh;
+    overflow: auto;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    background: var(--input-bg);
+}
+
+.fe-map-viewport:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+}
+
+.fe-map-canvas {
+    display: block;
+    image-rendering: pixelated;
+    touch-action: none;
+}
+
+.fe-glyph-grid:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+}
+
+.fe-shade-bar .fe-shade-title,
+.fe-shade-state {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+}
+
+/* New Big Font / Fill from font dialogs */
+.fe-fill-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: min(320px, 90vw);
+}
+
+.fe-fill-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+}
+
+.fe-fill-field select,
+.fe-fill-field input[type="number"] {
+    min-width: 0;
+    max-width: 60%;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-sm);
+    padding: 2px 4px;
+}
+
+.fe-fill-dialog .panel-button {
+    align-self: flex-end;
+}
+
+/* Map Elements panel (Batch 11B) */
+.mapel-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); font-size: var(--font-size-xs); color: var(--text-secondary); }
+.mapel-row select { min-width: 0; max-width: 65%; background: var(--input-bg); color: var(--text-primary); border: 1px solid var(--border-control); border-radius: var(--radius-sm); font-size: var(--font-size-xs); padding: 2px 4px; }
+.mapel-count, .mapel-place, .mapel-idle { margin: var(--space-xs) 0; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.mapel-buttons { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); }
+.mapel-buttons .panel-button { flex: 1 1 0; min-width: 0; }
+.mapel-list { list-style: none; margin: var(--space-xs) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.mapel-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--font-size-xs); color: var(--text-primary); }
+.mapel-item-label { flex: 1 1 100%; min-width: 0; }
+.mapel-item-off { opacity: 0.6; }
+.mapel-item .panel-button { flex: 1 1 0; }

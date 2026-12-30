@@ -1,0 +1,319 @@
+/**
+ * CSS Variables - Design Tokens
+ * PixULA
+ *
+ * This file declares the cascade-layer order for the whole app (it is the
+ * first stylesheet loaded) and defines every design token. Precedence is
+ * by @layer, never by <link> order.
+ */
+
+@layer tokens, reset, layout, components, themes, utilities;
+
+@layer tokens {
+
+:root {
+    /* Tell the browser this is a dark UI so native widgets (scrollbars,
+       form-control popups, default focus rings) render in dark mode.
+       Themes.css overrides this for light variants. */
+    color-scheme: dark;
+    /* Themes the native parts of checkboxes, radios, range thumbs, and
+       progress bars without per-control overrides. */
+    accent-color: var(--accent-primary);
+
+    /* ===== COLORS ===== */
+    /* ZX Spectrum palette — the indexed tokens --zx-0 … --zx-15 are written
+       to :root by ColorManager at init from the single palette source
+       (constants.js / the active palette). CSS defines only readable
+       aliases; no palette hex value may appear in any stylesheet. */
+    --zx-black:          var(--zx-0);
+    --zx-blue:           var(--zx-1);
+    --zx-red:            var(--zx-2);
+    --zx-magenta:        var(--zx-3);
+    --zx-green:          var(--zx-4);
+    --zx-cyan:           var(--zx-5);
+    --zx-yellow:         var(--zx-6);
+    --zx-white:          var(--zx-7);
+    --zx-black-bright:   var(--zx-8);
+    --zx-blue-bright:    var(--zx-9);
+    --zx-red-bright:     var(--zx-10);
+    --zx-magenta-bright: var(--zx-11);
+    --zx-green-bright:   var(--zx-12);
+    --zx-cyan-bright:    var(--zx-13);
+    --zx-yellow-bright:  var(--zx-14);
+    --zx-white-bright:   var(--zx-15);
+
+    /* UI colours (Dark theme). The Dark and Light themes share one look with
+       FrenzAY, the sister app: near-black neutral surfaces in small steps,
+       hairline borders, and ONE accent, amber.
+
+       What a colour means:
+         accent      selected, or the main action. Never a plain on/off switch.
+         neutral on  a switch that is on (--switch-on-*).
+         green, orange, red   good, warning, error. */
+    /* Surfaces, darkest to lightest. The app's regions: */
+    --bg-well:   #0b0d10;            /* boxes you type or read a value in */
+    --bg-chrome: #0e1013;            /* header and status bar */
+    --bg-app:    #121418;            /* around the picture */
+    --bg-bar:    #171a1f;            /* the strips above and below the picture */
+    --bg-primary: #15181c;           /* side panels, menus, dialogs */
+    --bg-secondary: #1b1e23;         /* cards */
+    --bg-tertiary: #20242a;          /* buttons */
+    --bg-hover: #2a2f37;
+    --bg-active: #2e333b;
+
+    --text-primary: #e8e6e3;
+    --text-secondary: #a3a9b1;
+    --text-muted: #8a9099;
+
+    --border-color: #2a2e35;
+    --border-light: #343941;
+    --border-control: #4a505a;       /* round anything you can press */
+
+    --accent-primary: #f5b942;
+    --accent-primary-rgb: 245, 185, 66;
+    --accent-secondary: #ffd27a;
+    --accent-success: #6fd08c;
+    --accent-warning: #ff8a65;
+    --accent-error: #f28b82;
+    --accent-error-rgb: 242, 139, 130;
+
+    /* Semantic aliases (referenced by JS and component CSS) */
+    --accent-color: var(--accent-primary);   /* backward-compat alias */
+    --input-bg:     var(--bg-well);
+    --btn-bg:       var(--bg-tertiary);
+    --bg-panel:     var(--bg-secondary);
+    --warning-color: var(--accent-warning);
+    --error-color:   var(--accent-error);
+    --canvas-bg:    var(--zx-7);             /* ZX paper */
+    --accent-bg:    rgba(var(--accent-primary-rgb), 0.15);
+
+    /* Component-state tokens (shared contract for toggle/state buttons —
+       replaces the rgba literals repeated per button class in the old tree) */
+    /* Text and icons ON a solid accent (the main button of a dialog). Every
+       theme's pair clears 4.5:1 (tests/browser/theme-contrast.spec.js); white
+       does not, on the bright accents. */
+    --on-accent:       #1a1406;
+    /* Text on --accent-error (the small delete x), held to the same 4.5:1. */
+    --on-error:        #1a1406;
+    /* The chosen tool, tab or row: a dark tint of the accent, with the accent
+       itself for the icon and the outline. */
+    --select-bg:       #3a2f14;
+    --select-text:     var(--accent-primary);
+    /* A switch that is on (grid, snap, mirror, layer play...): neutral, so it
+       is never mistaken for "this is selected". */
+    --switch-on-bg:    var(--bg-active);
+    --switch-on-text:  var(--text-primary);
+    --switch-on-line:  #8a9099;
+    /* Keyboard focus. */
+    --focus-ring:      var(--text-primary);
+    --scrim:           rgba(8, 9, 11, 0.72);
+    --state-dim-bg:    rgba(255, 255, 255, 0.15);
+    --state-dim-fg:    rgba(255, 255, 255, 0.5);
+    --state-active-bg: rgba(255, 255, 255, 0.25);
+    --checker-light:   #666666;
+    --checker-dark:    #444444;
+
+    /* Tool icon colours. The Dark and Light themes draw every tool in the one
+       neutral, and the accent marks the tool in use. The other six themes give
+       each tool a hue of its own (css/themes.css): golden-angle spacing, so
+       neighbours on the rail differ, each at least 3.3:1 on its surface. */
+    --tool-neutral: #d6d3cf;
+    --tool-color-brush:           var(--tool-neutral);
+    --tool-color-spray:           var(--tool-neutral);
+    --tool-color-fade:            var(--tool-neutral);
+    --tool-color-pattern:         var(--tool-neutral);
+    --tool-color-hatch:           var(--tool-neutral);
+    --tool-color-eraser:          var(--tool-neutral);
+    --tool-color-fill:            var(--tool-neutral);
+    --tool-color-gradient:        var(--tool-neutral);
+    --tool-color-shape:           var(--tool-neutral);
+    --tool-color-eyedropper:      var(--tool-neutral);
+    --tool-color-selection:       var(--tool-neutral);
+    --tool-color-select-ellipse:  var(--tool-neutral);
+    --tool-color-select-lasso:    var(--tool-neutral);
+    --tool-color-select-wand:     var(--tool-neutral);
+    --tool-color-select-cell:     var(--tool-neutral);
+    --tool-color-text:            var(--tool-neutral);
+    --tool-color-pattern-creator: var(--tool-neutral);
+    --tool-color-zoom:            var(--tool-neutral);
+    --tool-color-transform:       var(--tool-neutral);
+    --tool-color-line:            var(--tool-neutral);
+
+    /* Same system, continued for the top colour bar's icon buttons — draw
+       modes, the two attribute ops (Swap/Recolour) and the Bright/Flash
+       toggles. Golden-angle index picks up where the tool set left off. */
+    --tool-color-dm-normal:       var(--tool-neutral);
+    --tool-color-dm-ink:          var(--tool-neutral);
+    --tool-color-dm-paper:        var(--tool-neutral);
+    --tool-color-dm-pixel-only:   var(--tool-neutral);
+    --tool-color-dm-xor:          var(--tool-neutral);
+    --tool-color-attr-swap:       var(--tool-neutral);
+    --tool-color-attr-recolour:   var(--tool-neutral);
+    --tool-color-attr-bright:     var(--tool-neutral);
+    --tool-color-attr-flash:      var(--tool-neutral);
+
+    /* Hairline around the picture itself, separating it from the ZX border
+       colour that fills the rest of the canvas iframe. It follows the theme
+       accent (every theme defines one), and CanvasSystem.syncBackdropColor
+       mirrors the resolved value into the iframe — custom properties do not
+       cross the srcdoc document boundary on their own. */
+    --canvas-edge: var(--accent-primary);
+
+    /* Canvas overlay colours — used by grid-overlay.js (read via getComputedStyle) */
+    --overlay-handle-bg:        #ffffff;
+    --overlay-handle-stroke:    rgba(0,0,0,0.7);
+    --overlay-rotation-handle:  #ffcc00;
+    --overlay-outline:          rgba(255,255,255,0.85);
+    --overlay-outline-brush:    rgba(255,255,255,0.6);
+    --overlay-info-bg:          rgba(0,0,0,0.65);
+    --overlay-info-text:        #ffffff;
+    /* The selection border overlays ZX artwork, not app chrome, so it does
+       NOT vary per theme like the tokens around it — every ZX_PALETTE entry
+       (constants.js) is built from {0, 215, 255} per channel, and #3399ff
+       lands on none of them (its G channel, 153, is on no ZX entry), so the
+       border stays visible against any colour the artist can actually draw. */
+    --overlay-selection-border: #3399ff;
+    --overlay-dim:              rgba(0,0,0,0.15);
+    --overlay-selection-fill:   rgba(255,255,255,0.07);
+
+    /* Grid overlay colours */
+    --grid-pixel-color: #000000;
+    --grid-cell-color:  #FF0000;
+    --grid-block-color: #0000FF;
+    --grid-custom-color: #00AA00;
+
+    /* ===== GLASSMORPHISM ===== */
+    --glass-bg: rgba(21, 24, 28, 0.85);
+    --glass-bg-solid: rgba(21, 24, 28, 0.95);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    --dialog-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    --glass-blur: blur(12px);
+
+    /* ===== SPACING ===== */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    /* ===== TYPOGRAPHY ===== */
+    /* The three fonts travel with the app (css/fonts.css). Their files hold
+       Latin letters only, so a language that needs more uses the system's
+       font for everything - see the end of css/fonts.css. */
+    --font-system: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-family: 'Inter', var(--font-system);
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-display: 'Space Grotesk', var(--font-family);
+    /* User-adjustable UI scale (set on :root by the header control + Ctrl-wheel).
+       Drives `zoom` on every chrome region and multiplies the #app grid tracks,
+       so the entire interface (icons, swatches, spacing, text) scales together
+       while the drawing canvas keeps its own separate zoom. Default 1 = no change. */
+    --ui-scale: 1;
+    /* Legacy text-only scale. Kept at 1 — the UI now scales via --ui-scale/zoom,
+       which already scales text, so this must not double-scale fonts. */
+    --ui-font-scale: 1;
+    --font-size-xs: calc(11px * var(--ui-font-scale));
+    --font-size-sm: calc(12px * var(--ui-font-scale));
+    --font-size-md: calc(13px * var(--ui-font-scale));
+    --font-size-lg: calc(15px * var(--ui-font-scale));
+    --font-size-xl: calc(20px * var(--ui-font-scale));
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-bold: 600;
+    --line-height: 1.5;
+
+    /* ===== SIZING ===== */
+    --toolbar-width: 128px;         /* 2-wide tool grid + padding + room for the vertical scrollbar */
+    /* The icon size of the colour rail: swatches, pickers, Bright and Flash,
+       and the grids the header's drawing choices open. [M] 2026-08-26,
+       chosen to match the left tool rail's Ink/Paper preview wells
+       (#color-preview .clut-preview, css/components.css), measured at
+       53.5px at default settings — rounded to 54px. Every mode BELOW 256
+       colours uses this size; the 256-entry indexed grid stays its own
+       small "dense" size regardless (css/components.css .indexed-dense) —
+       at this size 256 swatches would scroll for a very long way for no
+       benefit, since there is no meaningful per-swatch detail to see at
+       54px that isn't already visible at 18-22px. */
+    --rail-icon-size: 54px;
+    /* Swatch ROWS are one column (--rail-icon-size, above) and scroll for
+       anything taller than the rail — but the ULAplus CLUT picker and the
+       GigaScreen view picker (css/components.css .clut-picker/.giga-picker)
+       are TWO columns of icons, and the rail has to be wide enough for
+       whichever of its contents is widest, not just the swatches. The
+       actual widest content is the ULAplus/ULANext divider pair (two
+       --rail-icon-size channels + two 4px .clut-pair gaps either side of
+       the divider + the divider itself, 1px plus 4px margin each side):
+       54+4+(1+4+4)+4+54 = 125px [C] 2026-08-27 — 140px (2026-08-26's figure)
+       covered only the plain two-icon-column case, 2x54+3=111px, and left
+       the divider pair silently clipping 2px, undetected because the old
+       width-sweep test measured #color-rail's own scrollWidth rather than
+       the scrolling box's (#color-rail-content, css/layout.css) — masked
+       by a browser quirk where a plain (non-overflow) wrapper's overflowing
+       child does not register in an ancestor's scrollWidth the way an
+       overflow-establishing one does. 125px content + padding (both sides)
+       + border-right + a few px slack for zoom rounding + room for the
+       vertical scrollbar (#color-rail-content sets scrollbar-width: thin,
+       css/layout.css) leaves comfortable headroom at 148px; re-verify
+       against tests/browser/color-rail.spec.js's per-mode width sweep
+       before treating this as measured. */
+    --colorrail-width: 148px;
+    /* Height of the drawing choices in the header (css/utilities.css). Its own
+       size since they moved there (2026-12-29): a 40px row cannot hold the
+       rail's 54px icons. A finger gets the full hit target (css/layout.css). */
+    --clut-btn-size: 30px;
+    --panel-width: 280px;
+    --header-height: 40px;
+    --status-height: 24px;
+    --panel-header-height: 32px;
+    /* Minimum interactive-control hit size on coarse pointers (touch/pen).
+       layout.css applies it under @media (pointer: coarse). */
+    --hit-target: 44px;
+    /* For small fields, where 44px would double the panels' length: WCAG 2.2
+       SC 2.5.8 asks for 24px [P: W3C, 2023-10-05], and at the smallest
+       interface size (UiFit.FLOOR) 30px is 24.7 [C: 30 x 0.824]. */
+    --hit-small: 30px;
+
+    /* ===== BORDERS ===== */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-round: 50%;
+
+    /* ===== TRANSITIONS ===== */
+    --transition-fast: 80ms ease;
+    --transition-normal: 160ms ease;
+    --transition-slow: 300ms ease;
+
+    /* ===== Z-INDEX LAYERS ===== */
+    --z-canvas: 1;
+    --z-grid: 2;
+    --z-selection: 3;
+    --z-cursor: 4;
+    --z-panels: 10;
+    --z-toolbar: 20;
+    --z-header: 30;
+    --z-dropdown: 40;
+    --z-modal: 50;
+    --z-tooltip: 60;
+    --z-loading: 100;
+    /* The full-screen notices (css/layout.css .screen-notice) cover the
+       whole app, the skip link and tooltips included. */
+    --z-screen-notice: 110;
+}
+
+/* Respect the user's reduced-motion preference: collapse the transition
+   tokens to zero. (Canvas overlay animations run in the iframe via JS, not
+   these CSS tokens, so functional cues like marching ants are unaffected.)
+   The universal *,*::before,*::after !important override that actually
+   enforces this for every element lives once, in reset.css. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --transition-fast: 0s;
+        --transition-normal: 0s;
+        --transition-slow: 0s;
+    }
+}
+
+} /* @layer tokens */

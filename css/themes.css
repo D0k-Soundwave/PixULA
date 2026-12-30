@@ -1,0 +1,582 @@
+/**
+ * Theme Variations — PixULA (clean rebuild)
+ *
+ * Dark-theme defaults live in variables.css :root (@layer tokens).
+ * Every theme here is a pure token-override block keyed off the data-theme
+ * attribute that ThemeManager sets on <html>. NO component selectors and no
+ * non-token rules belong in this file — components style themselves from
+ * tokens only, so a theme switch is nothing but a variable swap.
+ *
+ * Ported from H:\smsh css/themes.css; the rebuild additionally overrides the
+ * component-state tokens (--on-accent / --state-* / --checker-*) on the two
+ * light themes — those defaults are white-based rgba values that vanish on
+ * light surfaces.
+ *
+ * Eight themes total (dark default in variables.css :root + 7 blocks here):
+ * light, midnight, nord, dracula, sepia, crimson, citrus. Accent hues sit on
+ * an evenly-spaced 8-way wheel (45 degrees apart) so no two themes read as
+ * near-duplicates — see ThemeManager's header comment for the full table.
+ */
+
+@layer themes {
+
+/* ── Light Theme ─────────────────────────────────────────────────────── */
+[data-theme="light"] {
+    color-scheme: light;
+    --bg-well:   #ffffff;
+    --bg-chrome: #e7e4de;
+    --bg-app:    #f4f2ee;
+    --bg-bar:    #e7e4de;
+    --bg-primary: #ece9e4;
+    --bg-secondary: #faf9f7;
+    --bg-tertiary: #ffffff;
+    --bg-hover: #e2ded6;
+    --bg-active: #d9d5cd;
+
+    --text-primary: #1b1d21;
+    --text-secondary: #4f545c;
+    --text-muted: #5f646d;
+
+    --border-color: #cfcac1;
+    --border-light: #c4bfb5;
+    --border-control: #a8a295;
+
+    --accent-primary: #935600;
+    --accent-primary-rgb: 147, 86, 0;
+    --accent-secondary: #7a4800;
+    --accent-success: #1b7a3a;
+    --accent-warning: #b93d0a;
+    --accent-error: #c02626;
+    --accent-error-rgb: 192, 38, 38;
+
+    --on-accent: #ffffff;
+    --on-error: #ffffff;
+    --select-bg: #f6e7c8;
+    --select-text: #8a5100;
+    --switch-on-line: #5f5a51;
+    --scrim: rgba(27, 29, 33, 0.45);
+
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-bg-solid: rgba(255, 255, 255, 0.95);
+    --glass-border: rgba(27, 29, 33, 0.1);
+    --glass-shadow: 0 10px 28px rgba(27, 29, 33, 0.18);
+    --dialog-shadow: 0 24px 60px rgba(27, 29, 33, 0.18);
+
+    --accent-bg:    rgba(147, 86, 0, 0.12);
+
+    /* Component-state tokens — dark-based on light surfaces */
+    --state-dim-bg:    rgba(0, 0, 0, 0.08);
+    --state-dim-fg:    rgba(0, 0, 0, 0.45);
+    --state-active-bg: rgba(0, 0, 0, 0.18);
+    --checker-light:   #d0d0d0;
+    --checker-dark:    #b0b0b0;
+
+    /* Canvas overlays — inverted for light bg */
+    --overlay-handle-bg:        #1a1a1a;
+    --overlay-handle-stroke:    rgba(255,255,255,0.8);
+    --overlay-rotation-handle:  #ff8800;
+    --overlay-outline:          rgba(0,0,128,0.85);
+    --overlay-outline-brush:    rgba(0,0,128,0.55);
+    --overlay-info-bg:          rgba(255,255,255,0.8);
+    --overlay-info-text:        #000000;
+    --overlay-dim:              rgba(0,0,0,0.08);
+    --overlay-selection-fill:   rgba(0,0,128,0.05);
+
+    /* Grid colours — darker for light bg */
+    --grid-pixel-color: #888888;
+    --grid-cell-color:  #cc0000;
+    --grid-block-color: #0000cc;
+    --grid-custom-color: #008800;
+
+    /* One neutral for every tool, as in the Dark theme. */
+    --tool-neutral: #2e3137;
+}
+
+/* The six themes below name three surfaces each; the app's finer steps are
+   drawn from those, so a theme stays a short list of its own colours. */
+[data-theme="midnight"],
+[data-theme="nord"],
+[data-theme="dracula"],
+[data-theme="sepia"],
+[data-theme="crimson"],
+[data-theme="citrus"] {
+    --bg-well:   var(--bg-primary);
+    --bg-chrome: var(--bg-primary);
+    --bg-app:    var(--bg-primary);
+    --bg-bar:    var(--bg-primary);
+    --border-control: color-mix(in srgb, var(--text-primary) 25%, var(--bg-secondary));
+    --switch-on-line: var(--text-secondary);
+}
+
+/* ── Midnight Indigo Theme ───────────────────────────────────────────────
+   Modern premium dark UI: deep blue-black surfaces, azure->cyan accents.
+   (GitHub-dark / Linear / Vercel family.) */
+[data-theme="midnight"] {
+    --on-error: var(--bg-primary);   /* white on this red is under 4.5:1 */
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --bg-hover: #2d333b;
+    --bg-active: #373e47;
+
+    --text-primary: #e6edf3;
+    --text-secondary: #9da7b3;
+    --text-muted: #6e7681;
+
+    --border-color: #2a313a;
+    --border-light: #3d444d;
+
+    --accent-primary: #5882ff;
+    --accent-primary-rgb: 88, 130, 255;
+    --accent-secondary: #56d4dd;
+    --accent-success: #3fb950;
+    --accent-warning: #d29922;
+    --accent-error: #f85149;
+    --accent-error-rgb: 248, 81, 73;
+
+    --glass-bg: rgba(13, 17, 23, 0.85);
+    --glass-bg-solid: rgba(13, 17, 23, 0.96);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+
+    --accent-bg: rgba(88, 130, 255, 0.14);
+    --select-bg: #1e2a4a;
+    --select-text: #698ffe;
+    --on-accent: var(--bg-primary);
+    --overlay-rotation-handle: #5882ff;
+    --overlay-outline:       rgba(120, 190, 255, 0.9);
+    --overlay-outline-brush: rgba(120, 190, 255, 0.6);
+
+    /* Tool icon identity colours — see the method note on the dark-theme
+       block in variables.css. Same hues, re-lightened for this surface. */
+    --tool-color-brush:           #dc7d6a;
+    --tool-color-spray:           #6adc9e;
+    --tool-color-fade:            #c06adc;
+    --tool-color-pattern:         #d7dc6a;
+    --tool-color-hatch:           #6ab6dc;
+    --tool-color-eraser:          #dc6a95;
+    --tool-color-fill:            #74dc6a;
+    --tool-color-gradient:        #8973de;
+    --tool-color-shape:           #dca36a;
+    --tool-color-eyedropper:      #6adcc5;
+    --tool-color-selection:       #dc6ad2;
+    --tool-color-select-ellipse:  #b1dc6a;
+    --tool-color-select-lasso:    #6a90dc;
+    --tool-color-select-wand:     #dc6a6f;
+    --tool-color-select-cell:     #6adc87;
+    --tool-color-text:            #a86adc;
+    --tool-color-pattern-creator: #dcc96a;
+    --tool-color-zoom:            #6acedc;
+    --tool-color-transform:       #dc6aac;
+    --tool-color-line:            #8bdc6a;
+
+    --tool-color-dm-normal:       #7777df;
+    --tool-color-dm-ink:          #dc8c6a;
+    --tool-color-dm-paper:        #6adcad;
+    --tool-color-dm-pixel-only:   #ce6adc;
+    --tool-color-dm-xor:          #c9dc6a;
+    --tool-color-attr-swap:       #6aa8dc;
+    --tool-color-attr-recolour:   #dc6a86;
+    --tool-color-attr-bright:     #6adc6f;
+    --tool-color-attr-flash:      #946edd;
+}
+
+/* ── Nord Theme ──────────────────────────────────────────────────────────
+   Arctic, low-glare palette by Arctic Ice Studio. Polar-night surfaces with
+   a soft frost-cyan accent and Aurora hues for status colours. */
+[data-theme="nord"] {
+    --on-error: #111111;             /* white and the background both miss 4.5:1 on this red */
+    --bg-primary: #2e3440;
+    --bg-secondary: #3b4252;
+    --bg-tertiary: #434c5e;
+    --bg-hover: #4c566a;
+    --bg-active: #5a657c;
+
+    --text-primary: #eceff4;
+    --text-secondary: #d8dee9;
+    --text-muted: #9aa5b8;
+
+    --border-color: #434c5e;
+    --border-light: #4c566a;
+
+    --accent-primary: #88c0d0;
+    --accent-primary-rgb: 136, 192, 208;
+    --accent-secondary: #81a1c1;
+    --accent-success: #a3be8c;
+    --accent-warning: #ebcb8b;
+    --accent-error: #bf616a;
+    --accent-error-rgb: 191, 97, 106;
+
+    --glass-bg: rgba(46, 52, 64, 0.85);
+    --glass-bg-solid: rgba(46, 52, 64, 0.96);
+    --glass-border: rgba(216, 222, 233, 0.12);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+
+    --accent-bg: rgba(136, 192, 208, 0.16);
+    --select-bg: #425360;
+    --select-text: #a4cdda;
+    --on-accent: var(--bg-primary);
+    --overlay-rotation-handle: #88c0d0;
+    --overlay-outline:       rgba(143, 188, 187, 0.9);
+    --overlay-outline-brush: rgba(143, 188, 187, 0.6);
+
+    /* Tool icon identity colours — see the method note on the dark-theme
+       block in variables.css. Same hues, re-lightened for this surface. */
+    --tool-color-brush:           #e0a194;
+    --tool-color-spray:           #81daaa;
+    --tool-color-fade:            #d19ce2;
+    --tool-color-pattern:         #d7da81;
+    --tool-color-hatch:           #81bcda;
+    --tool-color-eraser:          #e29cb6;
+    --tool-color-fill:            #88da81;
+    --tool-color-gradient:        #b5a8e6;
+    --tool-color-shape:           #daad81;
+    --tool-color-eyedropper:      #81dac8;
+    --tool-color-selection:       #e094da;
+    --tool-color-select-ellipse:  #b8da81;
+    --tool-color-select-lasso:    #98b0e1;
+    --tool-color-select-wand:     #e29c9f;
+    --tool-color-select-cell:     #81da97;
+    --tool-color-text:            #c5a0e3;
+    --tool-color-pattern-creator: #dacc81;
+    --tool-color-zoom:            #81cfda;
+    --tool-color-transform:       #e198c3;
+    --tool-color-line:            #9ada81;
+
+    --tool-color-dm-normal:       #a8a8e6;
+    --tool-color-dm-ink:          #dda188;
+    --tool-color-dm-paper:        #81dab5;
+    --tool-color-dm-pixel-only:   #d898e1;
+    --tool-color-dm-xor:          #cbda81;
+    --tool-color-attr-swap:       #84b3db;
+    --tool-color-attr-recolour:   #e29cad;
+    --tool-color-attr-bright:     #81da85;
+    --tool-color-attr-flash:      #baa4e5;
+}
+
+/* ── Dracula Theme ───────────────────────────────────────────────────────
+   The well-known charcoal palette with purple/pink/green accents. */
+[data-theme="dracula"] {
+    --on-error: var(--bg-primary);   /* white on this red is under 4.5:1 */
+    --bg-primary: #21222c;
+    --bg-secondary: #282a36;
+    --bg-tertiary: #343746;
+    --bg-hover: #424450;
+    --bg-active: #4d5066;
+
+    --text-primary: #f8f8f2;
+    --text-secondary: #c8cad6;
+    --text-muted: #6272a4;
+
+    --border-color: #383a4a;
+    --border-light: #44475a;
+
+    --accent-primary: #bd93f9;
+    --accent-primary-rgb: 189, 147, 249;
+    --accent-secondary: #ff79c6;
+    --accent-success: #50fa7b;
+    --accent-warning: #ffb86c;
+    --accent-error: #ff5555;
+    --accent-error-rgb: 255, 85, 85;
+
+    --glass-bg: rgba(40, 42, 54, 0.85);
+    --glass-bg-solid: rgba(40, 42, 54, 0.96);
+    --glass-border: rgba(248, 248, 242, 0.1);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+    --accent-bg: rgba(189, 147, 249, 0.16);
+    --select-bg: #433b59;
+    --select-text: #c29bf8;
+    --on-accent: var(--bg-primary);
+    --overlay-rotation-handle: #ff79c6;
+    --overlay-outline:       rgba(189, 147, 249, 0.9);
+    --overlay-outline-brush: rgba(189, 147, 249, 0.6);
+
+    /* Tool icon identity colours — see the method note on the dark-theme
+       block in variables.css. Same hues, re-lightened for this surface. */
+    --tool-color-brush:           #dc7d6a;
+    --tool-color-spray:           #6adc9e;
+    --tool-color-fade:            #c77be0;
+    --tool-color-pattern:         #d7dc6a;
+    --tool-color-hatch:           #6ab6dc;
+    --tool-color-eraser:          #df779e;
+    --tool-color-fill:            #74dc6a;
+    --tool-color-gradient:        #9e8be4;
+    --tool-color-shape:           #dca36a;
+    --tool-color-eyedropper:      #6adcc5;
+    --tool-color-selection:       #dd6ed4;
+    --tool-color-select-ellipse:  #b1dc6a;
+    --tool-color-select-lasso:    #7799df;
+    --tool-color-select-wand:     #e07b7f;
+    --tool-color-select-cell:     #6adc87;
+    --tool-color-text:            #b783e2;
+    --tool-color-pattern-creator: #dcc96a;
+    --tool-color-zoom:            #6acedc;
+    --tool-color-transform:       #de73b1;
+    --tool-color-line:            #8bdc6a;
+
+    --tool-color-dm-normal:       #908fe5;
+    --tool-color-dm-ink:          #dc8c6a;
+    --tool-color-dm-paper:        #6adcad;
+    --tool-color-dm-pixel-only:   #d173de;
+    --tool-color-dm-xor:          #c9dc6a;
+    --tool-color-attr-swap:       #6aa8dc;
+    --tool-color-attr-recolour:   #df7790;
+    --tool-color-attr-bright:     #6adc6f;
+    --tool-color-attr-flash:      #a687e3;
+}
+
+/* ── Sepia Theme (warm light) ────────────────────────────────────────────
+   Premium warm-paper light alternative: cream surfaces, espresso text,
+   bronze accent. Canvas overlays are inverted (dark on light) like the
+   light theme, since the editing canvas is a fixed light paper colour. */
+[data-theme="sepia"] {
+    /* Mid-tone accent: neither white (4.3:1) nor the light background
+       (3.5:1) reaches 4.5:1 on it; black does (4.8:1). */
+    --on-accent: #000000;
+    color-scheme: light;
+    --bg-primary: #efe7d6;
+    --bg-secondary: #faf4e8;
+    --bg-tertiary: #e6dcc6;
+    --bg-hover: #ddd1b8;
+    --bg-active: #d2c4a6;
+
+    --text-primary: #3a2f22;
+    --text-secondary: #6b5d49;
+    --text-muted: #998a72;
+
+    --border-color: #d8cab0;
+    --border-light: #e6dcc6;
+
+    --accent-primary: #b5651d;
+    --accent-primary-rgb: 181, 101, 29;
+    --accent-secondary: #d08a4a;
+    --accent-success: #5b7d3a;
+    --accent-warning: #c0871e;
+    --accent-error: #b23b2e;
+    --accent-error-rgb: 178, 59, 46;
+
+    --glass-bg: rgba(250, 244, 232, 0.85);
+    --glass-bg-solid: rgba(250, 244, 232, 0.96);
+    --glass-border: rgba(58, 47, 34, 0.1);
+    --glass-shadow: 0 8px 32px rgba(90, 70, 40, 0.18);
+
+    --accent-bg: rgba(181, 101, 29, 0.14);
+    --select-bg: #e2caad;
+    --select-text: #7a4b1f;
+    --on-error: #ffffff;
+    --scrim: rgba(58, 47, 34, 0.45);
+    --dialog-shadow: 0 24px 60px rgba(90, 70, 40, 0.22);
+
+    /* Component-state tokens — dark-based on warm light surfaces */
+    --state-dim-bg:    rgba(58, 47, 34, 0.08);
+    --state-dim-fg:    rgba(58, 47, 34, 0.45);
+    --state-active-bg: rgba(58, 47, 34, 0.18);
+    --checker-light:   #d8cab0;
+    --checker-dark:    #c0b090;
+
+    /* Canvas overlays — inverted for light surfaces */
+    --overlay-handle-bg:        #3a2f22;
+    --overlay-handle-stroke:    rgba(250, 244, 232, 0.85);
+    --overlay-rotation-handle:  #d97a1e;
+    --overlay-outline:          rgba(80, 50, 20, 0.85);
+    --overlay-outline-brush:    rgba(80, 50, 20, 0.55);
+    --overlay-info-bg:          rgba(250, 244, 232, 0.85);
+    --overlay-info-text:        #3a2f22;
+    --overlay-dim:              rgba(80, 50, 20, 0.08);
+    --overlay-selection-fill:   rgba(80, 50, 20, 0.05);
+
+    /* Grid colours — readable on the fixed light canvas */
+    --grid-pixel-color: #7a6a50;
+    --grid-cell-color:  #b23b2e;
+    --grid-block-color: #3a4ba0;
+    --grid-custom-color: #3f7f3a;
+
+    /* Tool icon identity colours — see the method note on the dark-theme
+       block in variables.css. Same hues, re-lightened for this surface. */
+    --tool-color-brush:           #893524;
+    --tool-color-spray:           #217d4b;
+    --tool-color-fade:            #702489;
+    --tool-color-pattern:         #6d711e;
+    --tool-color-hatch:           #246789;
+    --tool-color-eraser:          #89244a;
+    --tool-color-fill:            #297d21;
+    --tool-color-gradient:        #392489;
+    --tool-color-shape:           #895724;
+    --tool-color-eyedropper:      #217d6a;
+    --tool-color-selection:       #892480;
+    --tool-color-select-ellipse:  #577920;
+    --tool-color-select-lasso:    #244689;
+    --tool-color-select-wand:     #892428;
+    --tool-color-select-cell:     #217d38;
+    --tool-color-text:            #5b2489;
+    --tool-color-pattern-creator: #7d6e21;
+    --tool-color-zoom:            #237985;
+    --tool-color-transform:       #89245f;
+    --tool-color-line:            #3c7d21;
+
+    --tool-color-dm-normal:       #252489;
+    --tool-color-dm-ink:          #894224;
+    --tool-color-dm-paper:        #217d57;
+    --tool-color-dm-pixel-only:   #7d2489;
+    --tool-color-dm-xor:          #66751f;
+    --tool-color-attr-swap:       #245b89;
+    --tool-color-attr-recolour:   #89243d;
+    --tool-color-attr-bright:     #217d25;
+    --tool-color-attr-flash:      #462489;
+}
+
+/* ── Crimson Theme ───────────────────────────────────────────────────────
+   Bold dark theme, red-family accent. Sits at the 0-degree slot of the
+   8-theme hue wheel (see the theme-count note in variables.css) — the one
+   hue family the original 6-theme set had no representative in. Primary
+   accent is deliberately pink-leaning garnet (hue ~350) rather than pure
+   red so it reads apart from --accent-error (hue ~15, orange-red); the two
+   would collide if both sat on the same red. */
+[data-theme="crimson"] {
+    --on-error: var(--bg-primary);   /* white on this red is under 4.5:1 */
+    --bg-primary: #170d0d;
+    --bg-secondary: #1f1414;
+    --bg-tertiary: #2b1a1a;
+    --bg-hover: #3a2222;
+    --bg-active: #482a2a;
+
+    --text-primary: #f2e6e6;
+    --text-secondary: #b89999;
+    --text-muted: #7a5c5c;
+
+    --border-color: #3d2424;
+    --border-light: #4d2e2e;
+
+    --accent-primary: #e4445e;
+    --accent-primary-rgb: 228, 68, 94;
+    --accent-secondary: #ea8696;
+    --accent-success: #4cbb6c;
+    --accent-warning: #e0a030;
+    --accent-error: #ea693e;
+    --accent-error-rgb: 234, 105, 62;
+
+    --glass-bg: rgba(23, 13, 13, 0.85);
+    --glass-bg-solid: rgba(23, 13, 13, 0.96);
+    --glass-border: rgba(248, 230, 230, 0.08);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+    --accent-bg: rgba(228, 68, 94, 0.16);
+    --select-bg: #44191f;
+    --select-text: #e76479;
+    --on-accent: var(--bg-primary);
+    --overlay-rotation-handle: #e4445e;
+    --overlay-outline:       rgba(230, 140, 150, 0.9);
+    --overlay-outline-brush: rgba(230, 140, 150, 0.6);
+
+    /* Tool icon identity colours — see the method note on the dark-theme
+       block in variables.css. Same hues, re-lightened for this surface. */
+    --tool-color-brush:           #dc7d6a;
+    --tool-color-spray:           #6adc9e;
+    --tool-color-fade:            #c06adc;
+    --tool-color-pattern:         #d7dc6a;
+    --tool-color-hatch:           #6ab6dc;
+    --tool-color-eraser:          #dc6a95;
+    --tool-color-fill:            #74dc6a;
+    --tool-color-gradient:        #8973de;
+    --tool-color-shape:           #dca36a;
+    --tool-color-eyedropper:      #6adcc5;
+    --tool-color-selection:       #dc6ad2;
+    --tool-color-select-ellipse:  #b1dc6a;
+    --tool-color-select-lasso:    #6a90dc;
+    --tool-color-select-wand:     #dc6a6f;
+    --tool-color-select-cell:     #6adc87;
+    --tool-color-text:            #a86adc;
+    --tool-color-pattern-creator: #dcc96a;
+    --tool-color-zoom:            #6acedc;
+    --tool-color-transform:       #dc6aac;
+    --tool-color-line:            #8bdc6a;
+
+    --tool-color-dm-normal:       #7777df;
+    --tool-color-dm-ink:          #dc8c6a;
+    --tool-color-dm-paper:        #6adcad;
+    --tool-color-dm-pixel-only:   #ce6adc;
+    --tool-color-dm-xor:          #c9dc6a;
+    --tool-color-attr-swap:       #6aa8dc;
+    --tool-color-attr-recolour:   #dc6a86;
+    --tool-color-attr-bright:     #6adc6f;
+    --tool-color-attr-flash:      #946edd;
+}
+
+/* ── Citrus Theme ────────────────────────────────────────────────────────
+   Warm dark theme, chartreuse/lime-family accent (hue ~88 degrees) over a
+   gruvbox-inspired warm brown-black surface. Fills the yellow-green slot
+   of the hue wheel — the family furthest from every other theme's accent,
+   including Sepia's orange (~28 degrees), which this theme's own warm
+   background otherwise brushes up against. */
+[data-theme="citrus"] {
+    --on-error: #111111;             /* white and the background both miss 4.5:1 on this red */
+    --bg-primary: #1d1a14;
+    --bg-secondary: #262219;
+    --bg-tertiary: #332d1f;
+    --bg-hover: #423a28;
+    --bg-active: #504632;
+
+    --text-primary: #f0ead9;
+    --text-secondary: #b3a889;
+    --text-muted: #7d7259;
+
+    --border-color: #453d29;
+    --border-light: #554b33;
+
+    --accent-primary: #84c639;
+    --accent-primary-rgb: 132, 198, 57;
+    --accent-secondary: #b0d685;
+    --accent-success: #3fb970;
+    --accent-warning: #e0a030;
+    --accent-error: #d9534f;
+    --accent-error-rgb: 217, 83, 79;
+
+    --glass-bg: rgba(29, 26, 20, 0.85);
+    --glass-bg-solid: rgba(29, 26, 20, 0.96);
+    --glass-border: rgba(240, 234, 217, 0.08);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+    --accent-bg: rgba(132, 198, 57, 0.16);
+    --select-bg: #34401c;
+    --select-text: #84c639;
+    --on-accent: var(--bg-primary);
+    --overlay-rotation-handle: #84c639;
+    --overlay-outline:       rgba(180, 220, 140, 0.9);
+    --overlay-outline-brush: rgba(180, 220, 140, 0.6);
+
+    /* Tool icon identity colours — see the method note on the dark-theme
+       block in variables.css. Same hues, re-lightened for this surface. */
+    --tool-color-brush:           #dc7d6a;
+    --tool-color-spray:           #6adc9e;
+    --tool-color-fade:            #c06adc;
+    --tool-color-pattern:         #d7dc6a;
+    --tool-color-hatch:           #6ab6dc;
+    --tool-color-eraser:          #dc6a95;
+    --tool-color-fill:            #74dc6a;
+    --tool-color-gradient:        #8973de;
+    --tool-color-shape:           #dca36a;
+    --tool-color-eyedropper:      #6adcc5;
+    --tool-color-selection:       #dc6ad2;
+    --tool-color-select-ellipse:  #b1dc6a;
+    --tool-color-select-lasso:    #6a90dc;
+    --tool-color-select-wand:     #dc6a6f;
+    --tool-color-select-cell:     #6adc87;
+    --tool-color-text:            #a86adc;
+    --tool-color-pattern-creator: #dcc96a;
+    --tool-color-zoom:            #6acedc;
+    --tool-color-transform:       #dc6aac;
+    --tool-color-line:            #8bdc6a;
+
+    --tool-color-dm-normal:       #7777df;
+    --tool-color-dm-ink:          #dc8c6a;
+    --tool-color-dm-paper:        #6adcad;
+    --tool-color-dm-pixel-only:   #ce6adc;
+    --tool-color-dm-xor:          #c9dc6a;
+    --tool-color-attr-swap:       #6aa8dc;
+    --tool-color-attr-recolour:   #dc6a86;
+    --tool-color-attr-bright:     #6adc6f;
+    --tool-color-attr-flash:      #946edd;
+}
+
+} /* @layer themes */
